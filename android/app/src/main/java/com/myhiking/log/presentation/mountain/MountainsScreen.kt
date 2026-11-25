@@ -359,7 +359,7 @@ private fun ResultSummary(state: MountainsUiState, onRetrySearch: () -> Unit) {
         val note = when {
             others.searching -> stringResource(R.string.mountains_others_searching)
             others.failed -> stringResource(R.string.mountains_others_failed)
-            others.totalCount > others.fetched && others.fetched > 0 ->
+            others.truncated ->
                 stringResource(R.string.mountains_others_truncated, others.totalCount, others.fetched)
             else -> null
         }

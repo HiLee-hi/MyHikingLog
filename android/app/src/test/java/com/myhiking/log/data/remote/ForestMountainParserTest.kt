@@ -31,6 +31,13 @@ class ForestMountainParserTest {
     }
 
     @Test
+    fun `fetched count is raw rows`() {
+        val page = parseForestSearch(resource("search_bukhan.xml"))
+        assertEquals(2, page.fetchedCount)
+        assertEquals(false, page.truncated)
+    }
+
+    @Test
     fun `zero height means unknown`() {
         val page = parseForestSearch(resource("search_bukhan.xml"))
         assertNull(page.mountains.single { it.name == "북한산" }.heightMeters)

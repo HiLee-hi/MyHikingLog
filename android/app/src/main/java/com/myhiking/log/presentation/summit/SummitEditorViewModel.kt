@@ -45,13 +45,17 @@ data class SummitEditorUiState(
     // top 100 only
     val courses: List<MountainCourse> = emptyList(),
     val form: SummitForm = SummitForm(),
+    // form at load -> unsaved changes check
+    val initialForm: SummitForm = SummitForm(),
     val errors: Set<SummitRecordError> = emptySet(),
     val saving: Boolean = false,
     val deleting: Boolean = false,
     val message: UiText? = null,
     // saved / deleted -> close
     val done: Boolean = false
-)
+) {
+    val hasChanges: Boolean get() = !loading && !notFound && !done && form != initialForm
+}
 
 // nav args: mountainId (new) or recordId (edit)
 @HiltViewModel
@@ -92,21 +96,23 @@ class SummitEditorViewModel @Inject constructor(
         }
         base = record
         val (hours, minutes) = durationFields(record.durationMinutes)
+        val form = SummitForm(
+            date = record.climbedOn,
+            course = record.course.orEmpty(),
+            hours = hours,
+            minutes = minutes,
+            weather = record.weather,
+            companion = record.companion,
+            rating = record.rating,
+            comment = record.comment.orEmpty()
+        )
         _uiState.value = SummitEditorUiState(
             loading = false,
             isNew = existing == null,
             mountainName = record.mountainName,
             courses = mountain?.courses.orEmpty(),
-            form = SummitForm(
-                date = record.climbedOn,
-                course = record.course.orEmpty(),
-                hours = hours,
-                minutes = minutes,
-                weather = record.weather,
-                companion = record.companion,
-                rating = record.rating,
-                comment = record.comment.orEmpty()
-            )
+            form = form,
+            initialForm = form
         )
     }
 

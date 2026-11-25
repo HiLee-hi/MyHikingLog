@@ -36,7 +36,8 @@ import javax.inject.Inject
 data class OtherMountainsState(
     val searching: Boolean = false,
     val failed: Boolean = false,
-    // can be > fetched
+    // only first page received
+    val truncated: Boolean = false,
     val totalCount: Int = 0,
     val fetched: Int = 0
 )
@@ -124,7 +125,7 @@ class MountainsViewModel @Inject constructor(
                     .onSuccess { page ->
                         page.mountains.forEach { seen[it.id] = it }
                         found.value = page.mountains
-                        others.value = OtherMountainsState(totalCount = page.totalCount, fetched = page.mountains.size)
+                        others.value = OtherMountainsState(truncated = page.truncated, totalCount = page.totalCount, fetched = page.fetchedCount)
                     }
                     .onFailure {
                         AppLogger.e("VM_MOUNTAINS", "Mountain search failed: ${it.message}", it)

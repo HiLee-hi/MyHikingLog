@@ -20,7 +20,8 @@ internal const val FOREST_IMAGE_BASE = "https://www.forest.go.kr/images/data/dow
 // same mountain comes once per district -> drop exact dupes (name + address)
 fun parseForestSearch(xml: String): MountainSearchPage {
     val root = parse(xml)
-    val mountains = root.items().map { item ->
+    val items = root.items()
+    val mountains = items.map { item ->
         val listNo = item.text("mntilistno")
         val address = tidyAddress(item.text("mntiadd"))
         val manager = listOf(item.text("mntiadmin"), item.text("mntiadminnum"))
@@ -48,8 +49,8 @@ fun parseForestSearch(xml: String): MountainSearchPage {
             manager = manager.ifBlank { null }
         )
     }.distinctBy { it.name to it.address }
-    val total = root.firstText("totalCount").toIntOrNull() ?: mountains.size
-    return MountainSearchPage(mountains, total)
+    val total = root.firstText("totalCount").toIntOrNull() ?: items.size
+    return MountainSearchPage(mountains, total, fetchedCount = items.size)
 }
 
 // mntInfoImgOpenAPI2 XML -> image URLs, sorted by imgno

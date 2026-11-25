@@ -1,6 +1,7 @@
 package com.myhiking.log.domain.usecase
 
 import com.myhiking.log.domain.model.Mountain
+import com.myhiking.log.domain.model.MountainSearchPage
 import com.myhiking.log.domain.model.provincesIn
 import org.junit.Assert.assertEquals
 import org.junit.Test
@@ -30,6 +31,21 @@ class SearchMountainsUseCaseTest {
             listOf("북한산/서울특별시 강북구, 경기도 고양시", "북한산/전라남도 어딘가", "북한산성/경기도 고양시"),
             SearchMountainsUseCase.mergeWithTop100(found, listOf(bukhan)).map { "${it.name}/${it.address}" }
         )
+    }
+
+    // 북한산 search: 2 rows merge into one -> not "first 1 of 2"
+    @Test
+    fun `merging does not look like a cut off page`() {
+        val found = listOf(
+            mountain("북한산", "서울특별시 서대문구 홍은동", top100 = false),
+            mountain("북한산 백운대", "서울특별시 강북구 우이동", top100 = false),
+        )
+        val page = MountainSearchPage(found, totalCount = 2)
+        val merged = page.copy(mountains = SearchMountainsUseCase.mergeWithTop100(found, listOf(bukhan)))
+        assertEquals(1, merged.mountains.size)
+        assertEquals(false, merged.truncated)
+        assertEquals(true, MountainSearchPage(found, totalCount = 120).truncated)
+        assertEquals(false, MountainSearchPage(emptyList(), totalCount = 5).truncated)
     }
 
     @Test

@@ -1,5 +1,6 @@
 package com.myhiking.log.presentation.summit
 
+import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -79,8 +80,18 @@ import java.time.ZoneOffset
 fun SummitEditorScreen(onClose: () -> Unit, viewModel: SummitEditorViewModel = hiltViewModel()) {
     val state by viewModel.uiState.collectAsStateWithLifecycle()
     var confirmDelete by rememberSaveable { mutableStateOf(false) }
+    var confirmDiscard by rememberSaveable { mutableStateOf(false) }
+    // unsaved input -> ask first (back key, gesture, top bar)
+    val close: () -> Unit = {
+        if (state.hasChanges) {
+            confirmDiscard = true
+        } else {
+            onClose()
+        }
+    }
 
     LaunchedEffect(state.done) { if (state.done) onClose() }
+    BackHandler(enabled = state.hasChanges) { confirmDiscard = true }
 
     Column(modifier = Modifier.fillMaxSize()) {
         TopAppBar(
@@ -88,7 +99,7 @@ fun SummitEditorScreen(onClose: () -> Unit, viewModel: SummitEditorViewModel = h
                 Text(stringResource(if (state.isNew) R.string.summit_edit_title_new else R.string.summit_edit_title_edit))
             },
             navigationIcon = {
-                IconButton(onClick = onClose) {
+                IconButton(onClick = close) {
                     Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = stringResource(R.string.common_back))
                 }
             },
@@ -123,6 +134,23 @@ fun SummitEditorScreen(onClose: () -> Unit, viewModel: SummitEditorViewModel = h
             },
             dismissButton = {
                 TextButton(onClick = { confirmDelete = false }) { Text(stringResource(R.string.common_cancel)) }
+            }
+        )
+    }
+
+    if (confirmDiscard) {
+        AlertDialog(
+            onDismissRequest = { confirmDiscard = false },
+            title = { Text(stringResource(R.string.summit_discard_confirm_title)) },
+            text = { Text(stringResource(R.string.summit_discard_confirm_message)) },
+            confirmButton = {
+                TextButton(onClick = {
+                    confirmDiscard = false
+                    onClose()
+                }) { Text(stringResource(R.string.summit_discard), color = MaterialTheme.colorScheme.error) }
+            },
+            dismissButton = {
+                TextButton(onClick = { confirmDiscard = false }) { Text(stringResource(R.string.summit_keep_editing)) }
             }
         )
     }
