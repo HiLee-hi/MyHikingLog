@@ -173,4 +173,29 @@
     <string name="duration_minutes">%1$dm</string>
     <string name="home_records_load_failed">Couldn\'t load your summits</string>
     <string name="home_recent_signed_out">Sign in and log your first summit!</string>
+    <!-- Map (step 5) -->
+    <string name="mountains_view_list">List</string>
+    <string name="mountains_view_map">Map</string>
+    <string name="map_status_all">Showing all %1$d</string>
+    <string name="map_status_locating">Finding locations…</string>
+    <string name="map_status_missing">Showing %2$d of %1$d · %3$d couldn\'t be placed</string>
+    <string name="map_status_signed_out">Showing %2$d of %1$d · sign in to see mountains beyond the top 100</string>
+    <string name="map_status_show_list">See list</string>
+    <string name="map_card_index">%1$d/%2$d</string>
+    <string name="map_located_note">Placed by its address</string>
+    <string name="map_unavailable">Couldn\'t load the map</string>
+    <string name="stamps_map_open">Map</string>
+    <string name="stamps_map_title">My mountains map</string>
+    <string name="stamps_map_count">%1$d</string>
+    <string name="stamps_map_legend_visited">Visited %1$d</string>
+    <string name="stamps_map_legend_not_yet">Not yet %1$d</string>
+    <string name="stamps_map_summary">Acorns %1$d / %2$d · other mountains: %3$d</string>
+    <string name="stamps_map_summary_top100">Acorns %1$d / %2$d</string>
+    <string name="stamps_map_hint">Tap a pin to see the mountain.</string>
+    <string name="stamps_map_missing">%1$d couldn\'t be placed on the map.</string>
+    <string name="stamps_map_other_badge">Other</string>
+    <string name="stamps_map_climbed">Last climb %1$s · summits: %2$d</string>
+    <string name="stamps_map_not_yet">Not climbed yet</string>
+    <string name="stamps_map_approx">Placed by its address, may be a bit off from the summit.</string>
+    <string name="stamps_map_open_mountain">View mountain</string>
 </resources>

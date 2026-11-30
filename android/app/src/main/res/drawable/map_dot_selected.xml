@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- finder map, selected result -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="26dp"
+    android:height="26dp"
+    android:viewportWidth="26"
+    android:viewportHeight="26">
+    <path android:fillColor="#FFFFFFFF" android:pathData="M13,0a13,13 0,1 1,0 26a13,13 0,1 1,0 -26Z" />
+    <path android:fillColor="#FF2F2A1F" android:pathData="M13,3a10,10 0,1 1,0 20a10,10 0,1 1,0 -20Z" />
+    <path android:fillColor="#FFC5D69A" android:pathData="M13,9a4,4 0,1 1,0 8a4,4 0,1 1,0 -8Z" />
+</vector>

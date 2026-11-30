@@ -46,6 +46,7 @@ import com.myhiking.log.presentation.mountain.MountainDetailViewModel
 import com.myhiking.log.presentation.mountain.MountainsScreen
 import com.myhiking.log.presentation.profile.ProfileScreen
 import com.myhiking.log.presentation.stamp.OtherMountainsScreen
+import com.myhiking.log.presentation.stamp.StampsMapScreen
 import com.myhiking.log.presentation.stamp.StampsScreen
 import com.myhiking.log.presentation.stats.StatsScreen
 import com.myhiking.log.presentation.summit.SummitEditorScreen
@@ -67,6 +68,7 @@ sealed class Screen(val route: String) {
             "stamps/mountain/${Uri.encode(mountainId)}" + (name?.let { "?name=${Uri.encode(it)}" } ?: "")
     }
     object OtherMountains : Screen("stamps/others")
+    object StampsMap : Screen("stamps/map")
 
     // read-only record, full screen
     object SummitRecord : Screen("record/{recordId}") {
@@ -208,7 +210,15 @@ private fun AppNavHostContent(appViewModel: AppViewModel) {
                     isLoggedIn = isLoggedIn,
                     onNavigateToLogin = navigateToProfile,
                     onOpenMountain = { id -> navController.navigate(Screen.StampMountain.of(id)) { launchSingleTop = true } },
-                    onOpenOthers = { navController.navigate(Screen.OtherMountains.route) { launchSingleTop = true } }
+                    onOpenOthers = { navController.navigate(Screen.OtherMountains.route) { launchSingleTop = true } },
+                    onOpenMap = { navController.navigate(Screen.StampsMap.route) { launchSingleTop = true } }
+                )
+            }
+            composable(Screen.StampsMap.route) {
+                LaunchedEffect(Unit) { AppLogger.d("NAVIGATION", "Screen: StampsMap") }
+                StampsMapScreen(
+                    onBack = navController.backOnce(),
+                    onOpenMountain = { id, name -> navController.navigate(Screen.StampMountain.of(id, name)) { launchSingleTop = true } }
                 )
             }
             composable(

@@ -25,7 +25,7 @@
 | 2-2 | 산 찾기: 산림청 산정보 API로 전체 산 검색, 사진 | ✅ |
 | 3 | 완등 기록: 날짜·코스·소요 시간·날씨·동행·별점·한줄평 | ✅ |
 | 4 | 도장판: 100대 명산 도토리 도장, 그 밖의 산, 읽기 전용 기록 화면 | ✅ |
-| 5 | 지도 뷰: 네이버 지도에 다녀온 산 표시, 산 찾기 필터 결과만 핀 표시 | |
+| 5 | 지도: 도장판 → 다녀온 산 지도, 산 찾기 목록/지도 전환 (필터 결과 핀) | ✅ |
 | 6 | 통계와 캘린더 | |
 | 7 | 사진 첨부와 촬영 | |
 
@@ -34,11 +34,14 @@
 1. [Supabase](https://supabase.com)에서 프로젝트를 만들고 Authentication에서 이메일 로그인 켜기.
    Google 로그인은 Redirect URL에 `myhiking://login-callback` 추가.
    SQL Editor에서 [`supabase/summit_records.sql`](supabase/summit_records.sql) 실행 (완등 기록 테이블, RLS).
+   지도용 [`supabase/mountain_coords.sql`](supabase/mountain_coords.sql)도 실행하고, [`supabase/functions/geocode`](supabase/functions/geocode/index.ts)를 JWT 확인 없이 배포
+   (`supabase functions deploy geocode --no-verify-jwt`). Edge Functions › Secrets에 `NAVER_MAP_CLIENT_ID`, `NAVER_MAP_CLIENT_SECRET`.
 2. `android/local.properties.template`을 `android/local.properties`로 복사 후 값 채우기.
    `FOREST_API_KEY`(산 검색·사진): [공공데이터포털 산림청 산정보 서비스](https://www.data.go.kr/data/15058662/openapi.do) 활용신청 후 **일반 인증키(Decoding)**.
+   `NAVER_MAP_CLIENT_ID`(지도): [네이버 클라우드 플랫폼](https://www.ncloud.com) › Maps › Application 등록 (Dynamic Map, Geocoding 체크, 패키지 `com.myhiking.log`) › 인증 정보의 Client ID.
 3. Android Studio로 `android/` 폴더 열기.
 
-- 키가 비어 있으면 앱은 뜨지만 로그인 안 됨. `FOREST_API_KEY`가 없으면 100대 명산만 검색, 사진 없음.
+- 키가 비어 있으면 앱은 뜨지만 로그인 안 됨. `FOREST_API_KEY`가 없으면 100대 명산만 검색, 사진 없음. `NAVER_MAP_CLIENT_ID`가 없으면 지도 자리에 "지도를 불러올 수 없어요".
 - 키를 바꾸면 `./gradlew clean` 후 빌드 (BuildConfig에 이전 값이 남음).
 
 ## 산 데이터
@@ -105,3 +108,20 @@ Supabase `summit_records` 테이블에만 저장. 로그인하면 앱이 전체�
 - 100대 명산 밖의 산은 진행률 아래 "그 밖의 산 N곳" 줄 → 목록(최근에 오른 순).
 - 도장 → 산 상세 → 내 완등 기록 → 읽기 전용 기록 화면.
 - API 산은 앱을 다시 켜면 메모리에 없으므로 산 이름으로 다시 검색해서 상세를 엶. 이름 검색 결과에 같은 id가 없으면 "산 정보를 불러오지 못했어요".
+
+## 지도
+
+네이버 지도 SDK (`MapView`를 Compose에 직접 붙임). 지도 두 곳:
+
+- 산 찾기: 헤더의 목록/지도 전환. 지금 필터(검색어·지역·난이도·높이) 결과 전체를 점 핀으로, 아래 가로 카드와 연동. 넓은 화면은 왼쪽 목록 + 오른쪽 지도.
+- 도장판 → 지도 버튼 → 다녀온 산 지도: 100대 명산(다녀온 곳 초록 도토리 핀, 아직은 흰 핀) + 기록이 있는 그 밖의 산.
+
+핀 묶음은 최소로. 화면에서 핀이 실제로 겹칠 때만 하나로 묶고 위에 개수(도장판은 "다녀온 곳/묶인 산"), 지역이 보일 만큼 확대하면 묶지 않음. 이름은 겹치지 않는 곳에만.
+
+좌표:
+
+- 100대 명산은 번들 데이터의 좌표.
+- 산림청 API 산은 좌표가 없어서 주소로 찾음 (네이버 Geocoding). Secret을 앱에 넣지 않으려고 Supabase Edge Function `geocode`가 대신 호출하고, 결과는 `mountain_coords`에 저장 (주소가 같으면 다시 안 찾음).
+- 주소가 "시·군·면" 수준이라 핀은 정상이 아니라 그 지역 중심쯤. 도장판 지도 카드에 안내 문구.
+- 못 찾은 산은 지도에서 빠지고 개수만 안내 ("N곳은 위치를 못 찾았어요").
+- 그 밖의 산 기록에는 주소가 없어서, 지도를 열 때 산 이름으로 다시 검색해 주소를 얻음.

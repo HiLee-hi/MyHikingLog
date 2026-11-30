@@ -34,6 +34,7 @@ android {
         buildConfigField("String", "SUPABASE_URL", "\"${localProperties.getProperty("SUPABASE_URL", "")}\"")
         buildConfigField("String", "SUPABASE_ANON_KEY", "\"${localProperties.getProperty("SUPABASE_ANON_KEY", "")}\"")
         buildConfigField("String", "FOREST_API_KEY", "\"${localProperties.getProperty("FOREST_API_KEY", "")}\"")
+        buildConfigField("String", "NAVER_MAP_CLIENT_ID", "\"${localProperties.getProperty("NAVER_MAP_CLIENT_ID", "")}\"")
     }
 
     buildTypes {
@@ -108,8 +109,12 @@ dependencies {
     // Supabase
     implementation(libs.supabase.postgrest)
     implementation(libs.supabase.auth)
+    implementation(libs.supabase.functions)
     implementation(libs.ktor.client.okhttp)
     implementation(libs.ktor.client.core)
+
+    // Naver Map
+    implementation(libs.naver.map.sdk)
 
     // Coroutines
     implementation(libs.kotlinx.coroutines.android)

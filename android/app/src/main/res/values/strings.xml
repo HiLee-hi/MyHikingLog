@@ -173,4 +173,29 @@
     <string name="duration_minutes">%1$d분</string>
     <string name="home_records_load_failed">완등 기록을 불러오지 못했어요</string>
     <string name="home_recent_signed_out">로그인하고 첫 완등 기록을 남겨보세요!</string>
+    <!-- Map (step 5) -->
+    <string name="mountains_view_list">목록</string>
+    <string name="mountains_view_map">지도</string>
+    <string name="map_status_all">%1$d곳 모두 표시 중</string>
+    <string name="map_status_locating">위치를 찾고 있어요…</string>
+    <string name="map_status_missing">%1$d곳 중 %2$d곳 표시 · %3$d곳은 위치를 못 찾았어요</string>
+    <string name="map_status_signed_out">%1$d곳 중 %2$d곳 표시 · 100대 명산 밖의 산은 로그인하면 지도에 보여요</string>
+    <string name="map_status_show_list">목록에서 보기</string>
+    <string name="map_card_index">%1$d/%2$d</string>
+    <string name="map_located_note">주소로 찾은 위치예요</string>
+    <string name="map_unavailable">지도를 불러올 수 없어요</string>
+    <string name="stamps_map_open">지도</string>
+    <string name="stamps_map_title">다녀온 산 지도</string>
+    <string name="stamps_map_count">%1$d곳</string>
+    <string name="stamps_map_legend_visited">다녀온 곳 %1$d</string>
+    <string name="stamps_map_legend_not_yet">아직 %1$d</string>
+    <string name="stamps_map_summary">모은 도토리 %1$d / %2$d · 그 밖의 산 %3$d곳</string>
+    <string name="stamps_map_summary_top100">모은 도토리 %1$d / %2$d</string>
+    <string name="stamps_map_hint">핀을 누르면 산 정보가 떠요.</string>
+    <string name="stamps_map_missing">%1$d곳은 위치를 못 찾아 지도에 없어요.</string>
+    <string name="stamps_map_other_badge">그 밖의 산</string>
+    <string name="stamps_map_climbed">%1$s 완등 · %2$d번</string>
+    <string name="stamps_map_not_yet">아직 안 가 봤어요</string>
+    <string name="stamps_map_approx">위치는 산 주소로 찾아서 실제 정상과 조금 다를 수 있어요.</string>
+    <string name="stamps_map_open_mountain">산 정보 보기</string>
 </resources>

@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- map pin, top 100 not climbed yet -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="20dp"
+    android:height="25dp"
+    android:viewportWidth="24"
+    android:viewportHeight="30">
+    <path
+        android:fillColor="#FFFFFFFF"
+        android:strokeColor="#FF9A927C"
+        android:strokeWidth="1.4"
+        android:pathData="M12,29S2.5,19 2.5,11a9.5,9.5 0,0 1,19 0c0,8 -9.5,18 -9.5,18Z" />
+    <group
+        android:translateX="6.6"
+        android:translateY="4.6"
+        android:scaleX="0.45"
+        android:scaleY="0.45">
+        <path android:fillColor="#FF9A927C" android:pathData="M11.2,4.4 L11.6,1.8 13,2 12.6,4.4Z" />
+        <path android:fillColor="#FFD6D1BE" android:pathData="M5.5,11.5h13c0,5.5 -3,9 -6.5,10 -3.5,-1 -6.5,-4.5 -6.5,-10Z" />
+        <path android:fillColor="#FF9A927C" android:pathData="M4,10.5C4,6.5 7.5,4 12,4s8,2.5 8,6.5v1H4Z" />
+    </group>
+</vector>

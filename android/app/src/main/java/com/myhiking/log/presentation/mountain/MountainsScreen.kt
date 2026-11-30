@@ -12,6 +12,7 @@ import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.statusBarsPadding
@@ -19,11 +20,16 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.rememberLazyListState
+import androidx.compose.foundation.selection.selectable
+import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.filled.List
 import androidx.compose.material.icons.filled.Clear
+import androidx.compose.material.icons.filled.Map
 import androidx.compose.material.icons.filled.Search
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.ExperimentalMaterial3Api
@@ -56,8 +62,11 @@ import androidx.compose.runtime.key
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.style.TextOverflow
@@ -71,9 +80,11 @@ import com.myhiking.log.domain.model.Mountain
 import com.myhiking.log.domain.model.MountainFilter
 import com.myhiking.log.domain.model.MountainView
 import com.myhiking.log.domain.model.RegionGroup
+import com.myhiking.log.domain.model.SummitRecords
 import com.myhiking.log.presentation.adaptive.AdaptiveDimens
 import com.myhiking.log.presentation.adaptive.LocalAdaptiveLayoutInfo
 import com.myhiking.log.presentation.adaptive.paneScaffoldDirective
+import com.myhiking.log.presentation.map.rememberAcornMapState
 import com.myhiking.log.presentation.ui.theme.AcornColors
 import com.myhiking.log.presentation.ui.theme.Jua
 
@@ -88,12 +99,17 @@ fun MountainsScreen(
     viewModel: MountainsViewModel = hiltViewModel()
 ) {
     val state by viewModel.uiState.collectAsStateWithLifecycle()
+    val map by viewModel.map.collectAsStateWithLifecycle()
     val listState = rememberLazyListState()
+    // map pin / card selection, separate from the open detail
+    var mapSelectedId by rememberSaveable { mutableStateOf<String?>(null) }
+    val mapState = rememberAcornMapState()
     // filter changed -> scroll to top
     var shownFilter by remember { mutableStateOf(state.filter) }
     LaunchedEffect(state.filter) {
         if (state.filter != shownFilter) {
             shownFilter = state.filter
+            mapSelectedId = null
             listState.scrollToItem(0)
         }
     }
@@ -112,6 +128,24 @@ fun MountainsScreen(
 
     BackHandler(enabled = navigator.canNavigateBack()) { navigator.navigateBack() }
 
+    val records by viewModel.records.collectAsStateWithLifecycle()
+    val openDetail: (Mountain) -> Unit = { navigator.navigateTo(ListDetailPaneScaffoldRole.Detail, it.id) }
+    // wide: map takes the detail pane until a mountain is opened
+    val wideMap = map.show && paneCount > 1
+    val mapPane: @Composable () -> Unit = {
+        MountainsMapPane(
+            state = state,
+            map = map,
+            records = if (isLoggedIn) records else SummitRecords(),
+            isLoggedIn = isLoggedIn,
+            selectedId = mapSelectedId,
+            onSelect = { mapSelectedId = it },
+            onOpenMountain = openDetail,
+            onShowList = { viewModel.onShowMap(false) },
+            mapState = mapState
+        )
+    }
+
     ListDetailPaneScaffold(
         directive = navigator.scaffoldDirective,
         value = navigator.scaffoldValue,
@@ -120,7 +154,14 @@ fun MountainsScreen(
                 MountainListPane(
                     state = state,
                     listState = listState,
-                    selectedId = if (paneCount > 1) selectedId else null,
+                    selectedId = when {
+                        wideMap -> selectedId ?: mapSelectedId
+                        paneCount > 1 -> selectedId
+                        else -> null
+                    },
+                    showMap = map.show,
+                    onShowMap = viewModel::onShowMap,
+                    mapContent = if (map.show && paneCount == 1) mapPane else null,
                     onQueryChange = viewModel::onQueryChange,
                     onViewChange = viewModel::onViewChange,
                     onRegionChange = viewModel::onRegionChange,
@@ -128,23 +169,27 @@ fun MountainsScreen(
                     onHeightChange = viewModel::onHeightChange,
                     onRetry = viewModel::load,
                     onRetrySearch = viewModel::retrySearch,
-                    onMountainClick = { navigator.navigateTo(ListDetailPaneScaffoldRole.Detail, it.id) }
+                    onMountainClick = { mountain ->
+                        if (wideMap && selectedId == null) mapSelectedId = mountain.id else openDetail(mountain)
+                    }
                 )
             }
         },
         detailPane = {
             AnimatedPane(modifier = Modifier.testTag(MountainsTestTags.DetailPane)) {
                 val mountain = selectedId?.let(viewModel::mountain)
-                if (mountain != null) {
+                if (wideMap && mountain == null) {
+                    mapPane()
+                } else if (mountain != null) {
                     key(mountain.id) {
                         val photos by viewModel.photos.collectAsStateWithLifecycle()
-                        val records by viewModel.records.collectAsStateWithLifecycle()
                         LaunchedEffect(Unit) { viewModel.loadPhotos(mountain) }
                         MountainDetailPane(
                             mountain = mountain,
                             photos = photos[mountain.id].orEmpty(),
                             records = if (isLoggedIn) records.forMountain(mountain.id) else emptyList(),
-                            showBack = paneCount == 1,
+                            // wide map: back returns to the map
+                            showBack = paneCount == 1 || wideMap,
                             onBack = { navigator.navigateBack() },
                             // signed out -> profile tab
                             onRecordSummit = { if (isLoggedIn) onRecordSummit(mountain.id) else onNavigateToLogin() },
@@ -170,6 +215,10 @@ private fun MountainListPane(
     state: MountainsUiState,
     listState: androidx.compose.foundation.lazy.LazyListState,
     selectedId: String?,
+    showMap: Boolean,
+    onShowMap: (Boolean) -> Unit,
+    // phone map mode: shown instead of the list
+    mapContent: (@Composable () -> Unit)?,
     onQueryChange: (String) -> Unit,
     onViewChange: (MountainView) -> Unit,
     onRegionChange: (RegionGroup?) -> Unit,
@@ -182,16 +231,23 @@ private fun MountainListPane(
     val filter = state.filter
     // keep text locally. reading it back from the flow can lag a frame and break Hangul composition
     var query by rememberSaveable { mutableStateOf(filter.query) }
+    val focusManager = LocalFocusManager.current
     val changeQuery = { text: String ->
         query = text
         onQueryChange(text)
     }
     Column(modifier = Modifier.fillMaxSize().statusBarsPadding().testTag(MountainsTestTags.ListPane)) {
-        Text(
-            text = stringResource(R.string.nav_mountains),
-            style = MaterialTheme.typography.headlineSmall,
+        Row(
+            verticalAlignment = Alignment.CenterVertically,
             modifier = Modifier.padding(start = 20.dp, end = 20.dp, top = 16.dp, bottom = 12.dp)
-        )
+        ) {
+            Text(
+                text = stringResource(R.string.nav_mountains),
+                style = MaterialTheme.typography.headlineSmall,
+                modifier = Modifier.weight(1f)
+            )
+            ViewToggle(showMap = showMap, onShowMap = onShowMap)
+        }
         OutlinedTextField(
             value = query,
             onValueChange = changeQuery,
@@ -207,6 +263,8 @@ private fun MountainListPane(
             singleLine = true,
             shape = CircleShape,
             keyboardOptions = KeyboardOptions(imeAction = ImeAction.Search),
+            // results update while typing, the search key just puts the keyboard away
+            keyboardActions = KeyboardActions(onSearch = { focusManager.clearFocus() }),
             colors = OutlinedTextFieldDefaults.colors(
                 unfocusedContainerColor = AcornColors.Surface,
                 focusedContainerColor = AcornColors.Surface,
@@ -253,6 +311,7 @@ private fun MountainListPane(
         )
 
         when {
+            mapContent != null && !state.error -> Box(Modifier.fillMaxSize().padding(top = 8.dp)) { mapContent() }
             state.isLoading -> Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
                 CircularProgressIndicator()
             }
@@ -336,6 +395,45 @@ private fun OptionChips(
                     selectedBorderColor = AcornColors.Moss
                 )
             )
+        }
+    }
+}
+
+// 목록 / 지도 segmented pill (MountainsMap mockup)
+@Composable
+private fun ViewToggle(showMap: Boolean, onShowMap: (Boolean) -> Unit) {
+    Row(
+        horizontalArrangement = Arrangement.spacedBy(2.dp),
+        modifier = Modifier
+            .selectableGroup()
+            .clip(CircleShape)
+            .background(AcornColors.Surface)
+            .border(1.dp, AcornColors.Outline, CircleShape)
+            .padding(3.dp)
+    ) {
+        listOf(
+            Triple(false, R.string.mountains_view_list, Icons.AutoMirrored.Filled.List),
+            Triple(true, R.string.mountains_view_map, Icons.Default.Map)
+        ).forEach { (map, label, icon) ->
+            val selected = showMap == map
+            Row(
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(4.dp),
+                modifier = Modifier
+                    .heightIn(min = 36.dp)
+                    .clip(CircleShape)
+                    .background(if (selected) AcornColors.Moss else Color.Transparent)
+                    .selectable(selected = selected, role = Role.Tab, onClick = { onShowMap(map) })
+                    .padding(horizontal = 12.dp)
+            ) {
+                Icon(icon, contentDescription = null, tint = if (selected) AcornColors.Ink else AcornColors.InkMuted, modifier = Modifier.size(16.dp))
+                Text(
+                    stringResource(label),
+                    style = MaterialTheme.typography.labelLarge,
+                    fontWeight = if (selected) FontWeight.Bold else FontWeight.Medium,
+                    color = if (selected) AcornColors.Ink else AcornColors.InkMuted
+                )
+            }
         }
     }
 }
@@ -467,7 +565,7 @@ private fun MountainCard(
 }
 
 // top 100: provinces + height. API: + 시/군 (갈미봉 x11)
-private fun cardLocation(mountain: Mountain): String {
+internal fun cardLocation(mountain: Mountain): String {
     val place = if (mountain.isTop100) {
         mountain.provinces.joinToString(" · ")
     } else {

@@ -32,6 +32,7 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
+import androidx.compose.material.icons.filled.Map
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.FilterChipDefaults
@@ -90,6 +91,7 @@ fun StampsScreen(
     onNavigateToLogin: () -> Unit,
     onOpenMountain: (mountainId: String) -> Unit,
     onOpenOthers: () -> Unit,
+    onOpenMap: () -> Unit,
     viewModel: StampsViewModel = hiltViewModel()
 ) {
     if (!isLoggedIn) {
@@ -105,7 +107,7 @@ fun StampsScreen(
     val state by viewModel.uiState.collectAsStateWithLifecycle()
     val wide = LocalAdaptiveLayoutInfo.current.widthClass != WindowWidthClass.Compact
     if (wide) {
-        WideStamps(state, viewModel, onOpenMountain, onOpenOthers)
+        WideStamps(state, viewModel, onOpenMountain, onOpenOthers, onOpenMap)
     } else {
         LazyVerticalGrid(
             columns = GridCells.Adaptive(StampCellMinWidth),
@@ -114,7 +116,7 @@ fun StampsScreen(
             verticalArrangement = Arrangement.spacedBy(14.dp),
             modifier = Modifier.fillMaxSize().statusBarsPadding()
         ) {
-            fullLine { Title() }
+            fullLine { TitleRow(onOpenMap) }
             // nothing to count until the top 100 list is in
             if (state.ready) {
                 fullLine { ProgressCard(state.board, showGoal = false) }
@@ -141,7 +143,8 @@ private fun WideStamps(
     state: StampsUiState,
     viewModel: StampsViewModel,
     onOpenMountain: (String) -> Unit,
-    onOpenOthers: () -> Unit
+    onOpenOthers: () -> Unit,
+    onOpenMap: () -> Unit
 ) {
     Row(
         horizontalArrangement = Arrangement.spacedBy(24.dp),
@@ -151,7 +154,7 @@ private fun WideStamps(
             verticalArrangement = Arrangement.spacedBy(14.dp),
             modifier = Modifier.width(240.dp).fillMaxHeight().verticalScroll(rememberScrollState()).padding(vertical = 20.dp)
         ) {
-            Title()
+            TitleRow(onOpenMap)
             if (state.ready) {
                 ProgressCard(state.board, showGoal = true)
                 if (state.board.others.isNotEmpty()) OthersRow(state.board, onOpenOthers)
@@ -225,6 +228,28 @@ private fun Title(modifier: Modifier = Modifier) {
         lineHeight = 32.sp,
         modifier = modifier
     )
+}
+
+// title + map button (Step5Stamps mockup)
+@Composable
+private fun TitleRow(onOpenMap: () -> Unit) {
+    Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+        Title(modifier = Modifier.weight(1f))
+        Row(
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(6.dp),
+            modifier = Modifier
+                .heightIn(min = 40.dp)
+                .clip(CircleShape)
+                .background(AcornColors.Surface)
+                .border(1.dp, AcornColors.Outline, CircleShape)
+                .clickable(role = Role.Button, onClick = onOpenMap)
+                .padding(start = 10.dp, end = 14.dp)
+        ) {
+            Icon(Icons.Default.Map, contentDescription = null, tint = AcornColors.Forest, modifier = Modifier.size(20.dp))
+            Text(stringResource(R.string.stamps_map_open), style = MaterialTheme.typography.labelLarge, fontWeight = FontWeight.Bold)
+        }
+    }
 }
 
 @Composable

@@ -3,6 +3,7 @@ package com.myhiking.log.presentation.mountain
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.myhiking.log.domain.model.Difficulty
+import com.myhiking.log.domain.model.GeoPoint
 import com.myhiking.log.domain.model.HeightRange
 import com.myhiking.log.domain.model.Mountain
 import com.myhiking.log.domain.model.MountainFilter
@@ -12,6 +13,7 @@ import com.myhiking.log.domain.model.SummitRecords
 import com.myhiking.log.domain.usecase.FilterMountainsUseCase
 import com.myhiking.log.domain.usecase.GetMountainPhotosUseCase
 import com.myhiking.log.domain.usecase.GetTop100MountainsUseCase
+import com.myhiking.log.domain.usecase.LocateMountainsUseCase
 import com.myhiking.log.domain.usecase.ObserveSummitRecordsUseCase
 import com.myhiking.log.domain.usecase.SearchMountainsUseCase
 import com.myhiking.log.util.AppLogger
@@ -45,10 +47,17 @@ data class OtherMountainsState(
 data class MountainsUiState(
     val isLoading: Boolean = true,
     val filter: MountainFilter = MountainFilter(),
-    // list now, map later
+    // shared by list and map
     val results: List<Mountain> = emptyList(),
     val error: Boolean = false,
     val others: OtherMountainsState = OtherMountainsState()
+)
+
+// map mode. locations: geocoded API mountains, id -> null = address not found
+data class MountainsMapState(
+    val show: Boolean = false,
+    val locations: Map<String, GeoPoint?> = emptyMap(),
+    val locating: Boolean = false
 )
 
 @OptIn(FlowPreview::class)
@@ -58,6 +67,7 @@ class MountainsViewModel @Inject constructor(
     private val searchMountains: SearchMountainsUseCase,
     private val getMountainPhotos: GetMountainPhotosUseCase,
     private val filterMountains: FilterMountainsUseCase,
+    private val locateMountains: LocateMountainsUseCase,
     observeSummitRecords: ObserveSummitRecordsUseCase
 ) : ViewModel() {
 
@@ -76,6 +86,9 @@ class MountainsViewModel @Inject constructor(
 
     // in-flight photo requests. detail pane calls twice while animating
     private val photoRequests = mutableSetOf<String>()
+
+    private val _map = MutableStateFlow(MountainsMapState())
+    val map: StateFlow<MountainsMapState> = _map
 
     private val _photos = MutableStateFlow<Map<String, List<String>>>(emptyMap())
     val photos: StateFlow<Map<String, List<String>>> = _photos
@@ -96,7 +109,29 @@ class MountainsViewModel @Inject constructor(
     init {
         load()
         viewModelScope.launch { searchAsYouType() }
+        viewModelScope.launch { locateShownResults() }
     }
+
+    // map open -> geocode API results not tried yet. failed ones stay out, retried on next change
+    private suspend fun locateShownResults() {
+        combine(_map.map { it.show }.distinctUntilChanged(), uiState.map { it.results }.distinctUntilChanged()) { show, results ->
+            if (show) results else emptyList()
+        }.collectLatest { results ->
+            val need = results.filter { !it.isTop100 && it.id !in _map.value.locations }
+            if (need.isEmpty()) return@collectLatest
+            _map.update { it.copy(locating = true) }
+            try {
+                val found = runCatching { locateMountains(need) }
+                    .onFailure { AppLogger.e("VM_MOUNTAINS", "Locate failed: ${it.message}", it) }
+                    .getOrDefault(emptyMap())
+                _map.update { it.copy(locations = it.locations + found) }
+            } finally {
+                _map.update { it.copy(locating = false) }
+            }
+        }
+    }
+
+    fun onShowMap(show: Boolean) = _map.update { it.copy(show = show) }
 
     fun load() {
         error.value = false

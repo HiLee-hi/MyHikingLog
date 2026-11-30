@@ -16,6 +16,8 @@ dependencyResolutionManagement {
     repositories {
         google()
         mavenCentral()
+        // naver map sdk
+        maven("https://repository.map.naver.com/archive/maven")
     }
 }
 
