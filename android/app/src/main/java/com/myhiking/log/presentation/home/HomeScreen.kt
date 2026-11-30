@@ -2,6 +2,7 @@ package com.myhiking.log.presentation.home
 
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -12,12 +13,18 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.CalendarMonth
 import androidx.compose.material3.Button
 import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -45,6 +52,7 @@ fun HomeScreen(
     isLoggedIn: Boolean,
     onFindMountain: () -> Unit,
     onOpenRecord: (String) -> Unit,
+    onOpenCalendar: () -> Unit,
     onNavigateToLogin: () -> Unit,
     viewModel: HomeViewModel = hiltViewModel()
 ) {
@@ -61,7 +69,18 @@ fun HomeScreen(
             Column(modifier = Modifier.constrainedWidth(AdaptiveDimens.ReadableMaxWidth)) {
                 Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
                     Image(painter = painterResource(R.drawable.ic_acorn_mark), contentDescription = null)
-                    Text(text = stringResource(R.string.home_greeting), style = MaterialTheme.typography.headlineSmall)
+                    Text(
+                        text = stringResource(R.string.home_greeting),
+                        style = MaterialTheme.typography.headlineSmall,
+                        modifier = Modifier.weight(1f)
+                    )
+                    // Main mockup: calendar button top right
+                    IconButton(
+                        onClick = onOpenCalendar,
+                        modifier = Modifier.size(44.dp).clip(CircleShape).background(AcornColors.Surface).border(1.dp, AcornColors.Outline, CircleShape)
+                    ) {
+                        Icon(Icons.Default.CalendarMonth, contentDescription = stringResource(R.string.calendar_open), tint = AcornColors.Ink)
+                    }
                 }
                 Spacer(modifier = Modifier.height(28.dp))
                 Text(text = stringResource(R.string.home_recent), style = MaterialTheme.typography.titleLarge)

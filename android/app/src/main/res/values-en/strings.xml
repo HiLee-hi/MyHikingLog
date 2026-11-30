@@ -23,8 +23,6 @@
     <!-- Placeholders for tabs that are not built yet -->
     <string name="stamps_login_required">Sign in to see\nyour stamp board</string>
     <string name="stats_login_required">Sign in to see\nyour hiking stats</string>
-    <string name="stats_coming_soon_title">Hiking stats are on their way</string>
-    <string name="stats_coming_soon_message">See this year\'s summits, total elevation\nand seasons at a glance.</string>
 
     <!-- Profile -->
     <string name="profile_sign_up">Sign up</string>
@@ -198,4 +196,45 @@
     <string name="stamps_map_not_yet">Not climbed yet</string>
     <string name="stamps_map_approx">Placed by its address, may be a bit off from the summit.</string>
     <string name="stamps_map_open_mountain">View mountain</string>
+    <!-- Stats (step 6) -->
+    <string name="stats_title">My hiking stats</string>
+    <string name="stats_year">%1$d</string>
+    <string name="stats_all">All time</string>
+    <string name="stats_year_records">%1$d</string>
+    <string name="stats_done_this_year">This year</string>
+    <string name="stats_done_in_year">In %1$d</string>
+    <string name="stats_done_all">All time</string>
+    <string name="stats_mountains">%1$d peaks</string>
+    <string name="stats_records">Summits: %1$d</string>
+    <string name="stats_compare_more">%1$d more than last year</string>
+    <string name="stats_compare_less">%1$d fewer than last year</string>
+    <string name="stats_compare_same">Same as last year</string>
+    <string name="stats_height">Height climbed</string>
+    <string name="stats_everest">Everest × %1$s</string>
+    <string name="stats_acorns">Acorns</string>
+    <string name="stats_acorns_note">Top 100 · all time</string>
+    <string name="stats_seasons">By season</string>
+    <string name="stats_season_description">%1$s, summits: %2$d</string>
+    <string name="stats_regions">By region</string>
+    <string name="stats_regions_note">peaks</string>
+    <string name="stats_region_count">%1$d</string>
+    <string name="stats_region_description">%1$s, peaks: %2$d</string>
+    <string name="stats_empty">No summits yet.\nYour stats will show up here.</string>
+    <string name="season_spring">Spring</string>
+    <string name="season_summer">Summer</string>
+    <string name="season_autumn">Autumn</string>
+    <string name="season_winter">Winter</string>
+    <!-- Calendar (step 6) -->
+    <string name="calendar_title">Hiking calendar</string>
+    <string name="calendar_open">Hiking calendar</string>
+    <string name="calendar_login_required">Sign in to see\nyour hiking calendar</string>
+    <string name="calendar_month_pattern">MMMM yyyy</string>
+    <string name="calendar_day_pattern">EEE, MMM d</string>
+    <string name="calendar_weekdays">S,M,T,W,T,F,S</string>
+    <string name="calendar_previous_month">Previous month</string>
+    <string name="calendar_next_month">Next month</string>
+    <string name="calendar_legend">Mountain = a hiking day · dark green = selected</string>
+    <string name="calendar_day_climbed">%1$s, hiking day</string>
+    <string name="calendar_day_empty">No summits on this day</string>
+    <string name="calendar_month_empty">No summits this month yet</string>
 </resources>

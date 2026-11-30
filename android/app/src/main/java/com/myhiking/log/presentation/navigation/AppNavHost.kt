@@ -40,6 +40,7 @@ import com.myhiking.log.R
 import com.myhiking.log.presentation.adaptive.LocalAdaptiveLayoutInfo
 import com.myhiking.log.presentation.adaptive.NavigationLayout
 import com.myhiking.log.presentation.adaptive.ProvideAdaptiveLayoutInfo
+import com.myhiking.log.presentation.calendar.CalendarScreen
 import com.myhiking.log.presentation.home.HomeScreen
 import com.myhiking.log.presentation.mountain.MountainDetailScreen
 import com.myhiking.log.presentation.mountain.MountainDetailViewModel
@@ -61,6 +62,9 @@ sealed class Screen(val route: String) {
     object Stamps : Screen("stamps")
     object Stats : Screen("stats")
     object Profile : Screen("profile")
+
+    // home child, full screen
+    object Calendar : Screen("home/calendar")
 
     // stamp board children, stamp tab stays selected
     object StampMountain : Screen("stamps/mountain/{mountainId}?name={name}") {
@@ -144,7 +148,7 @@ private fun AppNavHostContent(appViewModel: AppViewModel) {
         navController.navigate(Screen.SummitEditor.newRecord(id)) { launchSingleTop = true }
     }
     // compact: bar, else rail. record screens hide it
-    val fullScreen = currentDestination?.route in setOf(Screen.SummitEditor.route, Screen.SummitRecord.route)
+    val fullScreen = currentDestination?.route in setOf(Screen.SummitEditor.route, Screen.SummitRecord.route, Screen.Calendar.route)
     val navigationSuiteType = when {
         fullScreen -> NavigationSuiteType.None
         adaptiveInfo.navigationLayout == NavigationLayout.Rail -> NavigationSuiteType.NavigationRail
@@ -191,6 +195,16 @@ private fun AppNavHostContent(appViewModel: AppViewModel) {
                         AppLogger.d("NAVIGATION", "Home → Mountains")
                         navController.navigateToTab(Screen.Mountains.route)
                     },
+                    onOpenRecord = openRecord,
+                    onOpenCalendar = { navController.navigate(Screen.Calendar.route) { launchSingleTop = true } },
+                    onNavigateToLogin = navigateToProfile
+                )
+            }
+            composable(Screen.Calendar.route) {
+                LaunchedEffect(Unit) { AppLogger.d("NAVIGATION", "Screen: Calendar") }
+                CalendarScreen(
+                    isLoggedIn = isLoggedIn,
+                    onBack = navController.backOnce(),
                     onOpenRecord = openRecord,
                     onNavigateToLogin = navigateToProfile
                 )

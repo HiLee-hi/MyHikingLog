@@ -23,8 +23,6 @@
     <!-- Placeholders for tabs that are not built yet -->
     <string name="stamps_login_required">도장판을 보려면\n로그인이 필요해요</string>
     <string name="stats_login_required">나의 등산 통계를 보려면\n로그인이 필요해요</string>
-    <string name="stats_coming_soon_title">등산 통계를 준비하고 있어요</string>
-    <string name="stats_coming_soon_message">올해 오른 산, 누적 고도, 계절별 기록을\n한눈에 볼 수 있어요.</string>
 
     <!-- Profile -->
     <string name="profile_sign_up">회원가입</string>
@@ -198,4 +196,45 @@
     <string name="stamps_map_not_yet">아직 안 가 봤어요</string>
     <string name="stamps_map_approx">위치는 산 주소로 찾아서 실제 정상과 조금 다를 수 있어요.</string>
     <string name="stamps_map_open_mountain">산 정보 보기</string>
+    <!-- Stats (step 6) -->
+    <string name="stats_title">나의 등산 통계</string>
+    <string name="stats_year">%1$d년</string>
+    <string name="stats_all">전체</string>
+    <string name="stats_year_records">%1$d번</string>
+    <string name="stats_done_this_year">올해 완등</string>
+    <string name="stats_done_in_year">%1$d년 완등</string>
+    <string name="stats_done_all">전체 완등</string>
+    <string name="stats_mountains">%1$d곳</string>
+    <string name="stats_records">기록 %1$d번</string>
+    <string name="stats_compare_more">작년보다 %1$d곳 더</string>
+    <string name="stats_compare_less">작년보다 %1$d곳 적어요</string>
+    <string name="stats_compare_same">작년과 같아요</string>
+    <string name="stats_height">오른 높이 합</string>
+    <string name="stats_everest">에베레스트 %1$s번</string>
+    <string name="stats_acorns">모은 도토리</string>
+    <string name="stats_acorns_note">100대 명산 · 전체 기간</string>
+    <string name="stats_seasons">계절별 완등</string>
+    <string name="stats_season_description">%1$s 기록 %2$d번</string>
+    <string name="stats_regions">지역별</string>
+    <string name="stats_regions_note">오른 산 수</string>
+    <string name="stats_region_count">%1$d곳</string>
+    <string name="stats_region_description">%1$s %2$d곳</string>
+    <string name="stats_empty">아직 완등 기록이 없어요.\n산에 오르면 여기에 통계가 쌓여요.</string>
+    <string name="season_spring">봄</string>
+    <string name="season_summer">여름</string>
+    <string name="season_autumn">가을</string>
+    <string name="season_winter">겨울</string>
+    <!-- Calendar (step 6) -->
+    <string name="calendar_title">등산 캘린더</string>
+    <string name="calendar_open">등산 캘린더</string>
+    <string name="calendar_login_required">등산 캘린더를 보려면\n로그인이 필요해요</string>
+    <string name="calendar_month_pattern">yyyy년 M월</string>
+    <string name="calendar_day_pattern">M월 d일 (E)</string>
+    <string name="calendar_weekdays">일,월,화,수,목,금,토</string>
+    <string name="calendar_previous_month">이전 달</string>
+    <string name="calendar_next_month">다음 달</string>
+    <string name="calendar_legend">산 모양 날짜: 산에 오른 날 · 진한 초록: 선택한 날</string>
+    <string name="calendar_day_climbed">%1$s, 산에 오른 날</string>
+    <string name="calendar_day_empty">이날은 완등 기록이 없어요</string>
+    <string name="calendar_month_empty">이번 달은 아직 완등 기록이 없어요</string>
 </resources>
