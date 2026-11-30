@@ -91,8 +91,7 @@ fun SummitRecordCard(record: SummitRecord, showMountain: Boolean, onClick: () ->
                 fontWeight = FontWeight.Medium
             )
         }
-        // no course (too long), comment on one line -> same card height
-        // TODO read-only record detail for the full comment, tap opens the editor for now
+        // no course (too long), comment on one line -> same card height. full text in SummitRecordScreen
         record.comment?.let {
             Text(it, style = MaterialTheme.typography.bodyMedium, maxLines = 1, overflow = TextOverflow.Ellipsis)
         }

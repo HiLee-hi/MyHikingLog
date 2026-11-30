@@ -17,6 +17,8 @@ object AcornColors {
     val InkMuted = Color(0xFF6B6452)
     val Outline = Color(0xFFE8E4D3)
     val OutlineStrong = Color(0xFFBDB79C)
+    // dashed ring of an empty stamp
+    val StampOutline = Color(0xFF9A927C)
     val Saturday = Color(0xFF1976D2)
     // card / FAB shadow
     val Shadow = AcornBrown.copy(alpha = 0.25f)

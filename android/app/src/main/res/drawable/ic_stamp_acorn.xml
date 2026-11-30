@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- collected stamp, on the forest circle -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="24dp"
+    android:height="24dp"
+    android:viewportWidth="24"
+    android:viewportHeight="24">
+    <path android:fillColor="#FCFAF3" android:pathData="M11.2,4.4L11.6,1.8L13,2L12.6,4.4Z" />
+    <path android:fillColor="#E0AE74" android:pathData="M5.5,11.5h13c0,5.5 -3,9 -6.5,10c-3.5,-1 -6.5,-4.5 -6.5,-10Z" />
+    <path android:fillColor="#FCFAF3" android:pathData="M4,10.5C4,6.5 7.5,4 12,4s8,2.5 8,6.5v1H4Z" />
+</vector>

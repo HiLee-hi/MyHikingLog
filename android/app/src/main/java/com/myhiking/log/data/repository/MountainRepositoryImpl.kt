@@ -2,6 +2,7 @@ package com.myhiking.log.data.repository
 
 import android.content.Context
 import com.myhiking.log.data.local.parseTop100
+import com.myhiking.log.data.remote.FOREST_ID_PREFIX
 import com.myhiking.log.data.remote.ForestMountainApi
 import com.myhiking.log.data.remote.parseForestImages
 import com.myhiking.log.data.remote.parseForestSearch
@@ -65,8 +66,16 @@ class MountainRepositoryImpl @Inject constructor(
         return urls.also { photos[mountain.id] = it }
     }
 
-    override suspend fun find(id: String): Mountain? =
-        getTop100().firstOrNull { it.id == id } ?: seen[id]
+    override suspend fun find(id: String, name: String?): Mountain? {
+        getTop100().firstOrNull { it.id == id }?.let { return it }
+        seen[id]?.let { return it }
+        if (name.isNullOrBlank() || !id.startsWith(FOREST_ID_PREFIX)) return null
+        // after process death the search cache is gone -> search by name again
+        return runCatching { search(name) }
+            .onFailure { AppLogger.w("REPO_MOUNTAIN", "Find by name failed: ${it.message}") }
+            .getOrNull()
+            ?.let { seen[id] }
+    }
 
     // same base name + province overlap, closest height first
     private suspend fun candidatesFor(mountain: Mountain): List<String> =

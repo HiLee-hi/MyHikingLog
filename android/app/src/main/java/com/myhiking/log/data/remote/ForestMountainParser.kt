@@ -13,6 +13,9 @@ import javax.xml.parsers.DocumentBuilderFactory
 // API error response (bad key, wrong operation, quota)
 class ForestApiException(message: String) : Exception(message)
 
+// Mountain.id of API mountains
+const val FOREST_ID_PREFIX = "forest-"
+
 // base path for imgfilename
 internal const val FOREST_IMAGE_BASE = "https://www.forest.go.kr/images/data/down/mountain/"
 
@@ -28,7 +31,7 @@ fun parseForestSearch(xml: String): MountainSearchPage {
             .filter { it.isNotBlank() }
             .joinToString(" · ")
         Mountain(
-            id = "forest-$listNo",
+            id = "$FOREST_ID_PREFIX$listNo",
             name = item.text("mntiname").replace('_', ' ').replace(Regex("\\s+"), " ").trim(),
             address = address,
             provinces = provincesIn(address),

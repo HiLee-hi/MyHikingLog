@@ -7,5 +7,5 @@ import javax.inject.Inject
 class FindMountainUseCase @Inject constructor(
     private val repository: MountainRepository
 ) {
-    suspend operator fun invoke(id: String): Mountain? = repository.find(id)
+    suspend operator fun invoke(id: String, name: String? = null): Mountain? = repository.find(id, name)
 }

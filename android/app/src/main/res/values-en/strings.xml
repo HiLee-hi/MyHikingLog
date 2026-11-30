@@ -22,8 +22,6 @@
 
     <!-- Placeholders for tabs that are not built yet -->
     <string name="stamps_login_required">Sign in to see\nyour stamp board</string>
-    <string name="stamps_coming_soon_title">The 100 mountains stamp board is on its way</string>
-    <string name="stamps_coming_soon_message">Every summit earns an acorn stamp.</string>
     <string name="stats_login_required">Sign in to see\nyour hiking stats</string>
     <string name="stats_coming_soon_title">Hiking stats are on their way</string>
     <string name="stats_coming_soon_message">See this year\'s summits, total elevation\nand seasons at a glance.</string>
@@ -134,6 +132,30 @@
     <string name="summit_delete">Delete</string>
     <string name="summit_delete_confirm_title">Delete this record?</string>
     <string name="summit_delete_confirm_message">Deleted records can\'t be restored.</string>
+    <string name="stamps_title">Top 100 stamp board</string>
+    <string name="stamps_collected_label">Acorns collected</string>
+    <string name="stamps_progress_description">%1$d of the top 100 climbed</string>
+    <string name="stamps_next_goal">Next goal: %1$d (%2$d to go)</string>
+    <string name="stamps_all_collected">You collected all 100 stamps!</string>
+    <string name="stamps_filter_all">All</string>
+    <string name="stamps_filter_collected">Collected</string>
+    <string name="stamps_filter_not_yet">Not yet</string>
+    <string name="stamps_filter_with_count">%1$s %2$d</string>
+    <string name="stamps_stamp_collected">%1$s, climbs: %2$d</string>
+    <string name="stamps_stamp_not_yet">%1$s, not yet</string>
+    <string name="stamps_others_title">Other mountains: %1$d</string>
+    <string name="stamps_others_subtitle">Records: %1$d · outside the top 100</string>
+    <string name="stamps_load_failed">Couldn\'t load the top 100 list</string>
+    <string name="stamps_filter_empty_collected">No stamps yet</string>
+    <string name="stamps_filter_empty_not_yet">You collected all 100 stamps!</string>
+    <string name="others_title">Other mountains</string>
+    <string name="others_summary">Mountains: %1$d · records: %2$d · latest first</string>
+    <string name="others_last_climbed">last %1$s</string>
+    <string name="others_empty">No mountains outside the top 100 yet</string>
+    <string name="mountain_load_failed">Couldn\'t load this mountain</string>
+    <string name="record_title">Summit record</string>
+    <string name="record_edit">Edit</string>
+    <string name="record_height">Height</string>
     <string name="summit_discard_confirm_title">Leave without saving?</string>
     <string name="summit_discard_confirm_message">Your changes won\'t be saved.</string>
     <string name="summit_discard">Leave</string>

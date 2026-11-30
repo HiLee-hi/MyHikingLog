@@ -41,12 +41,17 @@ import com.myhiking.log.presentation.adaptive.LocalAdaptiveLayoutInfo
 import com.myhiking.log.presentation.adaptive.NavigationLayout
 import com.myhiking.log.presentation.adaptive.ProvideAdaptiveLayoutInfo
 import com.myhiking.log.presentation.home.HomeScreen
+import com.myhiking.log.presentation.mountain.MountainDetailScreen
+import com.myhiking.log.presentation.mountain.MountainDetailViewModel
 import com.myhiking.log.presentation.mountain.MountainsScreen
 import com.myhiking.log.presentation.profile.ProfileScreen
+import com.myhiking.log.presentation.stamp.OtherMountainsScreen
 import com.myhiking.log.presentation.stamp.StampsScreen
 import com.myhiking.log.presentation.stats.StatsScreen
 import com.myhiking.log.presentation.summit.SummitEditorScreen
 import com.myhiking.log.presentation.summit.SummitEditorViewModel
+import com.myhiking.log.presentation.summit.SummitRecordScreen
+import com.myhiking.log.presentation.summit.SummitRecordViewModel
 import com.myhiking.log.util.AppLogger
 
 sealed class Screen(val route: String) {
@@ -55,6 +60,18 @@ sealed class Screen(val route: String) {
     object Stamps : Screen("stamps")
     object Stats : Screen("stats")
     object Profile : Screen("profile")
+
+    // stamp board children, stamp tab stays selected
+    object StampMountain : Screen("stamps/mountain/{mountainId}?name={name}") {
+        fun of(mountainId: String, name: String? = null) =
+            "stamps/mountain/${Uri.encode(mountainId)}" + (name?.let { "?name=${Uri.encode(it)}" } ?: "")
+    }
+    object OtherMountains : Screen("stamps/others")
+
+    // read-only record, full screen
+    object SummitRecord : Screen("record/{recordId}") {
+        fun of(recordId: String) = "record/${Uri.encode(recordId)}"
+    }
 
     // full screen, no nav bar. new: mountainId, edit: recordId
     object SummitEditor : Screen("summit/edit?mountainId={mountainId}&recordId={recordId}") {
@@ -76,6 +93,14 @@ val bottomNavItems = listOf(
     BottomNavItem(Screen.Stats, R.string.nav_stats, Icons.Default.BarChart),
     BottomNavItem(Screen.Profile, R.string.nav_profile, Icons.Default.Person)
 )
+
+// call inside a destination: lifecycle = that back stack entry -> double tap pops once
+@Composable
+private fun NavController.backOnce(): () -> Unit = dropUnlessResumed { popBackStack() }
+
+// tab route or one of its children ("stamps/others" -> stamps)
+private fun String?.isInTab(tab: Screen): Boolean =
+    this != null && (this == tab.route || startsWith("${tab.route}/"))
 
 // single top + save/restore state
 private fun NavController.navigateToTab(route: String) {
@@ -110,12 +135,16 @@ private fun AppNavHostContent(appViewModel: AppViewModel) {
 
     val openRecord: (String) -> Unit = { id ->
         AppLogger.d("NAVIGATION", "Open summit record")
-        navController.navigate(Screen.SummitEditor.edit(id)) { launchSingleTop = true }
+        navController.navigate(Screen.SummitRecord.of(id)) { launchSingleTop = true }
     }
-
-    // compact: bar, else rail. editor hides it
+    val recordSummit: (String) -> Unit = { id ->
+        AppLogger.d("NAVIGATION", "New summit record: $id")
+        navController.navigate(Screen.SummitEditor.newRecord(id)) { launchSingleTop = true }
+    }
+    // compact: bar, else rail. record screens hide it
+    val fullScreen = currentDestination?.route in setOf(Screen.SummitEditor.route, Screen.SummitRecord.route)
     val navigationSuiteType = when {
-        currentDestination?.route == Screen.SummitEditor.route -> NavigationSuiteType.None
+        fullScreen -> NavigationSuiteType.None
         adaptiveInfo.navigationLayout == NavigationLayout.Rail -> NavigationSuiteType.NavigationRail
         else -> NavigationSuiteType.NavigationBar
     }
@@ -125,7 +154,7 @@ private fun AppNavHostContent(appViewModel: AppViewModel) {
         navigationSuiteItems = {
             bottomNavItems.forEach { item ->
                 item(
-                    selected = currentDestination?.hierarchy?.any { it.route == item.screen.route } == true,
+                    selected = currentDestination?.hierarchy?.any { it.route.isInTab(item.screen) } == true,
                     onClick = {
                         AppLogger.d("NAVIGATION", "BottomNav tab: ${item.screen.route}")
                         navController.navigateToTab(item.screen.route)
@@ -168,17 +197,52 @@ private fun AppNavHostContent(appViewModel: AppViewModel) {
                 LaunchedEffect(Unit) { AppLogger.d("NAVIGATION", "Screen: Mountains") }
                 MountainsScreen(
                     isLoggedIn = isLoggedIn,
-                    onRecordSummit = { id ->
-                        AppLogger.d("NAVIGATION", "Mountains → SummitEditor: $id")
-                        navController.navigate(Screen.SummitEditor.newRecord(id)) { launchSingleTop = true }
-                    },
+                    onRecordSummit = recordSummit,
                     onOpenRecord = openRecord,
                     onNavigateToLogin = navigateToProfile
                 )
             }
             composable(Screen.Stamps.route) {
                 LaunchedEffect(Unit) { AppLogger.d("NAVIGATION", "Screen: Stamps") }
-                StampsScreen(isLoggedIn = isLoggedIn, onNavigateToLogin = navigateToProfile)
+                StampsScreen(
+                    isLoggedIn = isLoggedIn,
+                    onNavigateToLogin = navigateToProfile,
+                    onOpenMountain = { id -> navController.navigate(Screen.StampMountain.of(id)) { launchSingleTop = true } },
+                    onOpenOthers = { navController.navigate(Screen.OtherMountains.route) { launchSingleTop = true } }
+                )
+            }
+            composable(
+                Screen.StampMountain.route,
+                arguments = listOf(
+                    navArgument(MountainDetailViewModel.ARG_MOUNTAIN_ID) { type = NavType.StringType },
+                    navArgument(MountainDetailViewModel.ARG_NAME) { type = NavType.StringType; nullable = true; defaultValue = null }
+                )
+            ) {
+                LaunchedEffect(Unit) { AppLogger.d("NAVIGATION", "Screen: StampMountain") }
+                MountainDetailScreen(
+                    isLoggedIn = isLoggedIn,
+                    onBack = navController.backOnce(),
+                    onRecordSummit = recordSummit,
+                    onOpenRecord = openRecord,
+                    onNavigateToLogin = navigateToProfile
+                )
+            }
+            composable(Screen.OtherMountains.route) {
+                LaunchedEffect(Unit) { AppLogger.d("NAVIGATION", "Screen: OtherMountains") }
+                OtherMountainsScreen(
+                    onBack = navController.backOnce(),
+                    onOpenMountain = { id, name -> navController.navigate(Screen.StampMountain.of(id, name)) { launchSingleTop = true } }
+                )
+            }
+            composable(
+                Screen.SummitRecord.route,
+                arguments = listOf(navArgument(SummitRecordViewModel.ARG_RECORD_ID) { type = NavType.StringType })
+            ) {
+                LaunchedEffect(Unit) { AppLogger.d("NAVIGATION", "Screen: SummitRecord") }
+                SummitRecordScreen(
+                    onBack = navController.backOnce(),
+                    onEdit = { id -> navController.navigate(Screen.SummitEditor.edit(id)) { launchSingleTop = true } }
+                )
             }
             composable(Screen.Stats.route) {
                 LaunchedEffect(Unit) { AppLogger.d("NAVIGATION", "Screen: Stats") }
@@ -193,7 +257,7 @@ private fun AppNavHostContent(appViewModel: AppViewModel) {
             ) {
                 LaunchedEffect(Unit) { AppLogger.d("NAVIGATION", "Screen: SummitEditor") }
                 // back tap + save finishing at once -> pop only once
-                SummitEditorScreen(onClose = dropUnlessResumed { navController.popBackStack() })
+                SummitEditorScreen(onClose = navController.backOnce())
             }
             composable(Screen.Profile.route) {
                 LaunchedEffect(Unit) { AppLogger.d("NAVIGATION", "Screen: Profile") }
