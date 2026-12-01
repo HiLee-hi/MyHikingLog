@@ -237,4 +237,17 @@
     <string name="calendar_day_climbed">%1$s, hiking day</string>
     <string name="calendar_day_empty">No summits on this day</string>
     <string name="calendar_month_empty">No summits this month yet</string>
+    <!-- Home redo -->
+    <string name="home_summary">My summary</string>
+    <string name="home_open_calendar">Hiking calendar</string>
+    <string name="home_top100">Top 100</string>
+    <string name="home_see_all">See all</string>
+    <string name="home_recent_date_pattern">MMM d</string>
+    <string name="home_next">Where to next</string>
+    <string name="home_next_note">Picked from the top 100 you haven\'t climbed</string>
+    <string name="home_next_all_done">All 100 climbed · picked good ones to revisit</string>
+    <string name="home_next_near">%2$d km from %1$s</string>
+    <string name="home_next_season">%1$s · %2$s</string>
+    <string name="records_title">Summits</string>
+    <string name="records_summary">%1$d summits · latest first</string>
 </resources>

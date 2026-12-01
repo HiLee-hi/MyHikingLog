@@ -237,4 +237,17 @@
     <string name="calendar_day_climbed">%1$s, 산에 오른 날</string>
     <string name="calendar_day_empty">이날은 완등 기록이 없어요</string>
     <string name="calendar_month_empty">이번 달은 아직 완등 기록이 없어요</string>
+    <!-- Home redo -->
+    <string name="home_summary">나의 산행 요약</string>
+    <string name="home_open_calendar">등산 캘린더 보기</string>
+    <string name="home_top100">100대 명산</string>
+    <string name="home_see_all">전체 보기</string>
+    <string name="home_recent_date_pattern">M.d</string>
+    <string name="home_next">다음에 오를 산</string>
+    <string name="home_next_note">아직 안 간 100대 명산 중에서 골랐어요</string>
+    <string name="home_next_all_done">100대 명산을 모두 올랐어요 · 다시 가기 좋은 곳을 골랐어요</string>
+    <string name="home_next_near">%1$s에서 %2$dkm</string>
+    <string name="home_next_season">%1$s · %2$s</string>
+    <string name="records_title">완등 기록</string>
+    <string name="records_summary">기록 %1$d번 · 최근에 오른 순</string>
 </resources>

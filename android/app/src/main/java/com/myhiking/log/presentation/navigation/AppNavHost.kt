@@ -42,6 +42,7 @@ import com.myhiking.log.presentation.adaptive.NavigationLayout
 import com.myhiking.log.presentation.adaptive.ProvideAdaptiveLayoutInfo
 import com.myhiking.log.presentation.calendar.CalendarScreen
 import com.myhiking.log.presentation.home.HomeScreen
+import com.myhiking.log.presentation.home.SummitRecordsScreen
 import com.myhiking.log.presentation.mountain.MountainDetailScreen
 import com.myhiking.log.presentation.mountain.MountainDetailViewModel
 import com.myhiking.log.presentation.mountain.MountainsScreen
@@ -63,8 +64,12 @@ sealed class Screen(val route: String) {
     object Stats : Screen("stats")
     object Profile : Screen("profile")
 
-    // home child, full screen
+    // home children. calendar is full screen
     object Calendar : Screen("home/calendar")
+    object Records : Screen("home/records")
+    object HomeMountain : Screen("home/mountain/{mountainId}?name={name}") {
+        fun of(mountainId: String) = "home/mountain/${Uri.encode(mountainId)}"
+    }
 
     // stamp board children, stamp tab stays selected
     object StampMountain : Screen("stamps/mountain/{mountainId}?name={name}") {
@@ -196,7 +201,31 @@ private fun AppNavHostContent(appViewModel: AppViewModel) {
                         navController.navigateToTab(Screen.Mountains.route)
                     },
                     onOpenRecord = openRecord,
+                    onOpenRecords = { navController.navigate(Screen.Records.route) { launchSingleTop = true } },
                     onOpenCalendar = { navController.navigate(Screen.Calendar.route) { launchSingleTop = true } },
+                    onOpenStats = { navController.navigateToTab(Screen.Stats.route) },
+                    onOpenStamps = { navController.navigateToTab(Screen.Stamps.route) },
+                    onOpenMountain = { id -> navController.navigate(Screen.HomeMountain.of(id)) { launchSingleTop = true } },
+                    onNavigateToLogin = navigateToProfile
+                )
+            }
+            composable(Screen.Records.route) {
+                LaunchedEffect(Unit) { AppLogger.d("NAVIGATION", "Screen: Records") }
+                SummitRecordsScreen(onBack = navController.backOnce(), onOpenRecord = openRecord)
+            }
+            composable(
+                Screen.HomeMountain.route,
+                arguments = listOf(
+                    navArgument(MountainDetailViewModel.ARG_MOUNTAIN_ID) { type = NavType.StringType },
+                    navArgument(MountainDetailViewModel.ARG_NAME) { type = NavType.StringType; nullable = true; defaultValue = null }
+                )
+            ) {
+                LaunchedEffect(Unit) { AppLogger.d("NAVIGATION", "Screen: HomeMountain") }
+                MountainDetailScreen(
+                    isLoggedIn = isLoggedIn,
+                    onBack = navController.backOnce(),
+                    onRecordSummit = recordSummit,
+                    onOpenRecord = openRecord,
                     onNavigateToLogin = navigateToProfile
                 )
             }

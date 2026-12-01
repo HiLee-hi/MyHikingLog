@@ -375,7 +375,7 @@ private fun RetryRow(onRetry: () -> Unit) {
     }
 }
 
-private val Season.labelRes: Int
+internal val Season.labelRes: Int
     get() = when (this) {
         Season.SPRING -> R.string.season_spring
         Season.SUMMER -> R.string.season_summer
