@@ -15,6 +15,7 @@ import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Visibility
 import androidx.compose.material.icons.filled.VisibilityOff
+import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.BottomSheetDefaults
 import androidx.compose.material3.Button
 import androidx.compose.material3.CircularProgressIndicator
@@ -60,6 +61,8 @@ fun ProfileScreen(
 ) {
     val currentUser by viewModel.currentUser.collectAsStateWithLifecycle()
     val emailAuthUiState by viewModel.emailAuthUiState.collectAsStateWithLifecycle()
+    val pendingCount by viewModel.pendingCount.collectAsStateWithLifecycle()
+    val signOutWarning by viewModel.signOutWarning.collectAsStateWithLifecycle()
 
     var showLoginSheet by remember { mutableStateOf(false) }
     val sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)
@@ -95,9 +98,26 @@ fun ProfileScreen(
         } else {
             UserProfileContent(
                 user = currentUser!!,
+                pendingCount = pendingCount,
                 onSignOut = viewModel::signOut
             )
         }
+    }
+
+    signOutWarning?.let { count ->
+        AlertDialog(
+            onDismissRequest = viewModel::dismissSignOutWarning,
+            title = { Text(stringResource(R.string.profile_sign_out_pending_title)) },
+            text = { Text(stringResource(R.string.profile_sign_out_pending_message, count)) },
+            confirmButton = {
+                TextButton(onClick = viewModel::confirmSignOut) {
+                    Text(stringResource(R.string.profile_sign_out), color = MaterialTheme.colorScheme.error)
+                }
+            },
+            dismissButton = {
+                TextButton(onClick = viewModel::dismissSignOutWarning) { Text(stringResource(R.string.common_cancel)) }
+            }
+        )
     }
 
     if (showLoginSheet) {
@@ -305,7 +325,7 @@ private fun LoginPromptContent(onEmailLogin: () -> Unit, onGoogleLogin: () -> Un
 }
 
 @Composable
-internal fun UserProfileContent(user: UserProfile, onSignOut: () -> Unit) {
+internal fun UserProfileContent(user: UserProfile, pendingCount: Int, onSignOut: () -> Unit) {
     Column(
         modifier = Modifier
             .fillMaxWidth()
@@ -331,6 +351,14 @@ internal fun UserProfileContent(user: UserProfile, onSignOut: () -> Unit) {
             style = MaterialTheme.typography.bodyMedium,
             color = MaterialTheme.colorScheme.onSurfaceVariant
         )
+        if (pendingCount > 0) {
+            Spacer(modifier = Modifier.height(16.dp))
+            Text(
+                text = stringResource(R.string.profile_pending_records, pendingCount),
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant
+            )
+        }
         Spacer(modifier = Modifier.height(32.dp))
         OutlinedButton(onClick = onSignOut) {
             Text(stringResource(R.string.profile_sign_out))

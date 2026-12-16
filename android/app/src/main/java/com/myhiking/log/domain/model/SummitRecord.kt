@@ -25,7 +25,9 @@ data class SummitRecord(
     val comment: String?,
     // null until saved
     val createdAt: Instant? = null,
-    val updatedAt: Instant? = null
+    val updatedAt: Instant? = null,
+    // saved on this device, not on the server yet
+    val pending: Boolean = false
 ) {
     companion object {
         const val MAX_RATING = 5

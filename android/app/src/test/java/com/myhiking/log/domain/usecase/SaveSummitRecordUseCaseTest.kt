@@ -3,7 +3,9 @@ package com.myhiking.log.domain.usecase
 import com.myhiking.log.domain.model.SummitRecord
 import com.myhiking.log.domain.model.SummitRecords
 import com.myhiking.log.domain.repository.SummitRecordRepository
+import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.test.runTest
 import org.junit.Assert.assertEquals
@@ -22,6 +24,8 @@ class SaveSummitRecordUseCaseTest {
         override suspend fun save(record: SummitRecord) = record.also { saved += it }
         override suspend fun delete(id: String) = Unit
         override fun clear() = Unit
+        override val pendingCount: Flow<Int> = flowOf(0)
+        override suspend fun deleteLocalData() = Unit
     }
 
     private val today = LocalDate.of(2026, 11, 25)

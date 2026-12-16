@@ -250,4 +250,8 @@
     <string name="home_next_season">%1$s · %2$s</string>
     <string name="records_title">Summits</string>
     <string name="records_summary">%1$d summits · latest first</string>
+    <!-- offline save -->
+    <string name="profile_pending_records">Records not uploaded yet: %1$d · they go up once you\'re online</string>
+    <string name="profile_sign_out_pending_title">Some records aren\'t uploaded</string>
+    <string name="profile_sign_out_pending_message">%1$d summit records haven\'t reached the server yet. If you sign out now, they\'ll be lost.</string>
 </resources>

@@ -5,6 +5,7 @@ import androidx.lifecycle.viewModelScope
 import com.myhiking.log.R
 import com.myhiking.log.domain.model.UserProfile
 import com.myhiking.log.domain.usecase.ObserveCurrentUserUseCase
+import com.myhiking.log.domain.usecase.ObservePendingSummitRecordsUseCase
 import com.myhiking.log.domain.usecase.SignInWithEmailUseCase
 import com.myhiking.log.domain.usecase.SignInWithGoogleUseCase
 import com.myhiking.log.domain.usecase.SignOutUseCase
@@ -17,6 +18,7 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 import javax.inject.Inject
@@ -35,8 +37,18 @@ class ProfileViewModel @Inject constructor(
     private val signInWithEmailUseCase: SignInWithEmailUseCase,
     private val signUpWithEmailUseCase: SignUpWithEmailUseCase,
     private val signInWithGoogleUseCase: SignInWithGoogleUseCase,
-    private val signOutUseCase: SignOutUseCase
+    private val signOutUseCase: SignOutUseCase,
+    observePendingSummitRecords: ObservePendingSummitRecordsUseCase
 ) : ViewModel() {
+
+    private val pendingRecords = observePendingSummitRecords()
+
+    val pendingCount: StateFlow<Int> = pendingRecords
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), 0)
+
+    // unsent records at sign-out -> ask first. null = no dialog
+    private val _signOutWarning = MutableStateFlow<Int?>(null)
+    val signOutWarning: StateFlow<Int?> = _signOutWarning.asStateFlow()
 
     val currentUser: StateFlow<UserProfile?> = observeCurrentUserUseCase()
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), null)
@@ -91,6 +103,27 @@ class ProfileViewModel @Inject constructor(
     }
 
     fun signOut() {
+        viewModelScope.launch {
+            val pending = pendingRecords.first()
+            if (pending > 0) {
+                AppLogger.i("VM_PROFILE", "Sign-out with $pending unsent records -> confirm")
+                _signOutWarning.value = pending
+            } else {
+                doSignOut()
+            }
+        }
+    }
+
+    fun confirmSignOut() {
+        _signOutWarning.value = null
+        doSignOut()
+    }
+
+    fun dismissSignOutWarning() {
+        _signOutWarning.value = null
+    }
+
+    private fun doSignOut() {
         viewModelScope.launch {
             AppLogger.i("VM_PROFILE", "Sign-out requested")
             runCatching { signOutUseCase() }

@@ -19,26 +19,35 @@ create table summit_records (
   rating smallint check (rating between 1 and 5),
   comment text check (char_length(comment) <= 100),
   created_at timestamptz not null default now(),
+  -- server time of the last write -> pull cursor
   updated_at timestamptz not null default now(),
-  -- soft delete, kept for sync later
+  -- device time of the last edit -> newer edit wins
+  edited_at timestamptz not null default now(),
+  -- soft delete, pulled by other devices
   deleted_at timestamptz
 );
 
 create index summit_records_user_climbed_on on summit_records (user_id, climbed_on desc);
+-- pull cursor
+create index summit_records_user_updated_at on summit_records (user_id, updated_at);
 
-create or replace function set_updated_at() returns trigger
+-- older edit than the stored one (offline device) -> keep the stored row
+create or replace function summit_records_before_update() returns trigger
 language plpgsql
 set search_path = ''
 as $$
 begin
+  if new.edited_at < old.edited_at then
+    return old;
+  end if;
   new.updated_at = now();
   return new;
 end;
 $$;
 
-create trigger summit_records_updated_at
+create trigger summit_records_before_update
   before update on summit_records
-  for each row execute function set_updated_at();
+  for each row execute function summit_records_before_update();
 
 alter table summit_records enable row level security;
 

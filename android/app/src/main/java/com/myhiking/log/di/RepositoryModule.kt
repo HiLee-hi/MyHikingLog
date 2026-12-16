@@ -4,6 +4,10 @@ import com.myhiking.log.data.repository.AuthRepositoryImpl
 import com.myhiking.log.data.repository.MountainLocationRepositoryImpl
 import com.myhiking.log.data.repository.MountainRepositoryImpl
 import com.myhiking.log.data.repository.SummitRecordRepositoryImpl
+import com.myhiking.log.data.remote.supabase.SummitRecordRemote
+import com.myhiking.log.data.remote.supabase.SupabaseSummitRecordRemote
+import com.myhiking.log.data.sync.SummitSyncScheduler
+import com.myhiking.log.data.sync.WorkManagerSummitSyncScheduler
 import com.myhiking.log.domain.repository.AuthRepository
 import com.myhiking.log.domain.repository.MountainLocationRepository
 import com.myhiking.log.domain.repository.MountainRepository
@@ -33,4 +37,10 @@ abstract class RepositoryModule {
     @Binds
     @Singleton
     abstract fun bindSummitRecordRepository(impl: SummitRecordRepositoryImpl): SummitRecordRepository
+
+    @Binds
+    abstract fun bindSummitRecordRemote(impl: SupabaseSummitRecordRemote): SummitRecordRemote
+
+    @Binds
+    abstract fun bindSummitSyncScheduler(impl: WorkManagerSummitSyncScheduler): SummitSyncScheduler
 }

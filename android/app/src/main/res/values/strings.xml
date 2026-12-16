@@ -250,4 +250,8 @@
     <string name="home_next_season">%1$s · %2$s</string>
     <string name="records_title">완등 기록</string>
     <string name="records_summary">기록 %1$d번 · 최근에 오른 순</string>
+    <!-- offline save -->
+    <string name="profile_pending_records">아직 서버에 보내지 못한 기록 %1$d개 · 연결되면 자동으로 보내요</string>
+    <string name="profile_sign_out_pending_title">보내지 못한 기록이 있어요</string>
+    <string name="profile_sign_out_pending_message">아직 서버에 올라가지 않은 완등 기록 %1$d개가 있어요. 지금 로그아웃하면 이 기록은 사라져요.</string>
 </resources>

@@ -1,15 +1,13 @@
 package com.myhiking.log.data.remote.supabase
 
 import com.myhiking.log.domain.model.CompanionType
-import com.myhiking.log.domain.model.SummitRecord
 import com.myhiking.log.domain.model.Weather
 import kotlinx.serialization.SerialName
 import kotlinx.serialization.Serializable
 import java.time.Instant
-import java.time.LocalDate
 import java.time.OffsetDateTime
 
-// read row. timestamps set by the server
+// read row. updated_at = server time (pull cursor), edited_at = device time (last write wins)
 @Serializable
 data class SummitRecordDto(
     @SerialName("id") val id: String,
@@ -27,7 +25,9 @@ data class SummitRecordDto(
     @SerialName("rating") val rating: Int? = null,
     @SerialName("comment") val comment: String? = null,
     @SerialName("created_at") val createdAt: String? = null,
-    @SerialName("updated_at") val updatedAt: String? = null
+    @SerialName("updated_at") val updatedAt: String? = null,
+    @SerialName("edited_at") val editedAt: String? = null,
+    @SerialName("deleted_at") val deletedAt: String? = null
 )
 
 // write row. no defaults -> every column is sent, so clearing a field sends null
@@ -47,44 +47,16 @@ data class SummitRecordWriteDto(
     @SerialName("weather") val weather: String?,
     @SerialName("companion") val companion: String?,
     @SerialName("rating") val rating: Int?,
-    @SerialName("comment") val comment: String?
+    @SerialName("comment") val comment: String?,
+    // device times, kept as is by the server
+    @SerialName("created_at") val createdAt: String,
+    @SerialName("edited_at") val editedAt: String,
+    @SerialName("deleted_at") val deletedAt: String?
 )
 
 // unknown enum value (newer app version) -> null instead of failing the whole list
-fun SummitRecordDto.toDomain() = SummitRecord(
-    id = id,
-    mountainId = mountainId,
-    mountainName = mountainName,
-    mountainHeightMeters = mountainHeightMeters,
-    isTop100 = isTop100,
-    provinces = provinces,
-    climbedOn = LocalDate.parse(climbedOn),
-    course = course,
-    durationMinutes = durationMinutes,
-    weather = weather?.let { value -> Weather.entries.firstOrNull { it.dbValue == value } },
-    companion = companion?.let { value -> CompanionType.entries.firstOrNull { it.dbValue == value } },
-    rating = rating,
-    comment = comment,
-    createdAt = createdAt?.let(::parseTimestamp),
-    updatedAt = updatedAt?.let(::parseTimestamp)
-)
-
-fun SummitRecord.toWriteDto(userId: String) = SummitRecordWriteDto(
-    id = id,
-    userId = userId,
-    mountainId = mountainId,
-    mountainName = mountainName,
-    mountainHeightMeters = mountainHeightMeters,
-    isTop100 = isTop100,
-    provinces = provinces,
-    climbedOn = climbedOn.toString(),
-    course = course,
-    durationMinutes = durationMinutes,
-    weather = weather?.dbValue,
-    companion = companion?.dbValue,
-    rating = rating,
-    comment = comment
-)
+internal fun weatherOf(value: String?): Weather? = value?.let { v -> Weather.entries.firstOrNull { it.dbValue == v } }
+internal fun companionOf(value: String?): CompanionType? = value?.let { v -> CompanionType.entries.firstOrNull { it.dbValue == v } }
 
 // "sunny", "partly_cloudy" ... same as the SQL check
 internal val Weather.dbValue: String get() = name.lowercase()

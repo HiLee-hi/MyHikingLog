@@ -28,6 +28,7 @@
 | 5 | 지도: 도장판 → 다녀온 산 지도, 산 찾기 목록/지도 전환 (필터 결과 핀) | ✅ |
 | 6 | 통계(연도별·전체, 계절·지역)와 등산 캘린더 | ✅ |
 | 6-1 | 홈: 올해 완등·모은 도토리, 최근 완등 10개, 다음에 오를 산 추천 | ✅ |
+| 7-0 | 오프라인 저장: 기기(Room)에 먼저 저장, 연결되면 자동으로 서버와 맞춤 | ✅ |
 | 7 | 사진 첨부와 촬영 | |
 
 ## 실행 준비
@@ -35,6 +36,7 @@
 1. [Supabase](https://supabase.com)에서 프로젝트를 만들고 Authentication에서 이메일 로그인 켜기.
    Google 로그인은 Redirect URL에 `myhiking://login-callback` 추가.
    SQL Editor에서 [`supabase/summit_records.sql`](supabase/summit_records.sql) 실행 (완등 기록 테이블, RLS).
+   7-0 이전에 만든 프로젝트는 [`supabase/summit_records_offline_sync.sql`](supabase/summit_records_offline_sync.sql)을 한 번 실행 (`edited_at` 컬럼, 트리거 교체).
    지도용 [`supabase/mountain_coords.sql`](supabase/mountain_coords.sql)도 실행하고, [`supabase/functions/geocode`](supabase/functions/geocode/index.ts)를 JWT 확인 없이 배포
    (`supabase functions deploy geocode --no-verify-jwt`). Edge Functions › Secrets에 `NAVER_MAP_CLIENT_ID`, `NAVER_MAP_CLIENT_SECRET`.
 2. `android/local.properties.template`을 `android/local.properties`로 복사 후 값 채우기.
@@ -91,10 +93,14 @@ python3 tools/convert_top100.py \
 
 ## 완등 기록
 
-Supabase `summit_records` 테이블에만 저장. 로그인하면 앱이 전체를 한 번 받아 메모리에 두고, 저장·삭제할 때마다 반영.
+기기의 Room DB에 먼저 저장하고, WorkManager가 인터넷이 연결되면 Supabase `summit_records` 테이블과 맞춤. 화면은 항상 Room을 읽음.
 
-- 인터넷이 없으면 저장 안 됨 (오프라인 저장은 나중에 Room으로).
-  그때 바로 쓸 수 있게 id(UUID)는 앱에서 만들고, `updated_at`, `deleted_at`(삭제 표시) 컬럼을 미리 둠.
+- 인터넷이 없어도 저장·수정·삭제 가능. 아직 못 보낸 기록 수는 프로필에 표시.
+- 동기화: 못 보낸 기록을 먼저 올리고, 마지막으로 받은 `updated_at` 이후 바뀐 기록만 받음.
+- 같은 기록을 두 기기에서 고치면 나중에 고친 쪽이 이김. 앱이 고친 시각을 `edited_at`으로 보내고, 서버 트리거가 더 오래된 수정은 무시.
+- 삭제는 `deleted_at`만 채움 (다른 기기가 받아 가서 지우도록).
+- id(UUID)는 앱에서 만듦.
+- 로그아웃하면 이 기기의 기록을 지움. 못 보낸 기록이 있으면 먼저 경고.
 - 산 이름·높이·시·도는 기록에 같이 저장. API 산은 나중에 id로 다시 찾을 수 없어서.
 - 100대 명산은 추천 코스를 칩으로 골라 코스·소요 시간을 채울 수 있음.
 - 기록 카드는 코스 없이 한줄평 한 줄만 표시. 카드를 누르면 읽기 전용 기록 화면, 수정은 그 화면의 연필 버튼.
