@@ -29,7 +29,7 @@
 | 6 | 통계(연도별·전체, 계절·지역)와 등산 캘린더 | ✅ |
 | 6-1 | 홈: 올해 완등·모은 도토리, 최근 완등 10개, 다음에 오를 산 추천 | ✅ |
 | 7-0 | 오프라인 저장: 기기(Room)에 먼저 저장, 연결되면 자동으로 서버와 맞춤 | ✅ |
-| 7 | 사진 첨부와 촬영 | |
+| 7 | 사진 첨부와 촬영: 기록당 5장, 첫 사진이 대표, 오프라인이면 연결될 때 올림 | ✅ |
 
 ## 실행 준비
 
@@ -37,6 +37,7 @@
    Google 로그인은 Redirect URL에 `myhiking://login-callback` 추가.
    SQL Editor에서 [`supabase/summit_records.sql`](supabase/summit_records.sql) 실행 (완등 기록 테이블, RLS).
    7-0 이전에 만든 프로젝트는 [`supabase/summit_records_offline_sync.sql`](supabase/summit_records_offline_sync.sql)을 한 번 실행 (`edited_at` 컬럼, 트리거 교체).
+   사진용 [`supabase/summit_photos.sql`](supabase/summit_photos.sql)도 한 번 실행 (`photo_ids` 컬럼, 비공개 Storage 버킷 `summit-photos`, 내 폴더만 읽고 쓰는 정책).
    지도용 [`supabase/mountain_coords.sql`](supabase/mountain_coords.sql)도 실행하고, [`supabase/functions/geocode`](supabase/functions/geocode/index.ts)를 JWT 확인 없이 배포
    (`supabase functions deploy geocode --no-verify-jwt`). Edge Functions › Secrets에 `NAVER_MAP_CLIENT_ID`, `NAVER_MAP_CLIENT_SECRET`.
 2. `android/local.properties.template`을 `android/local.properties`로 복사 후 값 채우기.
@@ -101,6 +102,16 @@ python3 tools/convert_top100.py \
 - 삭제는 `deleted_at`만 채움 (다른 기기가 받아 가서 지우도록).
 - id(UUID)는 앱에서 만듦.
 - 로그아웃하면 이 기기의 기록을 지움. 못 보낸 기록이 있으면 먼저 경고.
+
+### 사진
+
+- 기록당 최대 5장. 카메라로 찍기, 갤러리에서 고르기(Photo Picker, 권한 없음). 첫 사진이 대표 → 홈 최근 완등 카드.
+- 고르는 즉시 긴 변 1600px, JPEG 85로 줄여 앱 폴더(`files/summit_photos/<id>.jpg`)에 저장. 카메라 회전(EXIF) 반영, 위치 같은 EXIF는 버려짐. 6000px 사진 → 150~250KB.
+- 순서는 기록의 `photo_ids`(배열)로 저장. 편집 화면에서 길게 눌러 끌어서 바꿈 (TalkBack은 앞으로/뒤로 옮기기 동작).
+- Storage 경로 `summit-photos/<user_id>/<photo_id>.jpg`. 동기화할 때 사진을 먼저 올리고 기록을 보냄 → 다른 기기가 파일 없는 id를 받지 않음.
+- 기록에서 빼거나 기록을 지운 사진은 동기화 끝에 Storage와 기기에서 삭제. 다른 기기 사진은 동기화 때 내려받음 (실패하면 다음 동기화에 다시).
+- 편집을 저장하지 않고 나가면 새로 넣은 사진 파일은 지움. 앱이 강제 종료돼 남은 파일은 하루 뒤 동기화 때 정리.
+- 사진 상태(`summit_photos` 테이블, 기기 전용): 올렸는지(`uploaded`), 빠졌는지(`removed`).
 - 산 이름·높이·시·도는 기록에 같이 저장. API 산은 나중에 id로 다시 찾을 수 없어서.
 - 100대 명산은 추천 코스를 칩으로 골라 코스·소요 시간을 채울 수 있음.
 - 기록 카드는 코스 없이 한줄평 한 줄만 표시. 카드를 누르면 읽기 전용 기록 화면, 수정은 그 화면의 연필 버튼.

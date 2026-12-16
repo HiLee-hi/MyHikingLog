@@ -16,6 +16,7 @@ object AcornColors {
     // stats region bars
     val Leaf = Color(0xFF8FA56A)
     val Acorn = Color(0xFFC98A4B)
+    val AcornLight = Color(0xFFF3E3C8)
     val AcornBrown = Color(0xFF7A4A21)
     val Ink = Color(0xFF2F2A1F)
     val InkMuted = Color(0xFF6B6452)

@@ -7,6 +7,14 @@ enum class Weather { SUNNY, PARTLY_CLOUDY, CLOUDY, RAINY, SNOWY }
 
 enum class CompanionType { ALONE, FRIENDS, FAMILY, PARTNER, GROUP }
 
+// uri null -> not on this device yet (another device's photo, download pending)
+data class SummitPhoto(
+    val id: String,
+    val uri: String?,
+    // on this device only, not uploaded yet
+    val pending: Boolean = false
+)
+
 // mountain fields are a snapshot (API mountains can't be looked up by id later)
 data class SummitRecord(
     val id: String,
@@ -23,6 +31,8 @@ data class SummitRecord(
     // 1..5
     val rating: Int?,
     val comment: String?,
+    // first = cover
+    val photos: List<SummitPhoto> = emptyList(),
     // null until saved
     val createdAt: Instant? = null,
     val updatedAt: Instant? = null,
@@ -32,6 +42,7 @@ data class SummitRecord(
     companion object {
         const val MAX_RATING = 5
         const val MAX_COMMENT_LENGTH = 100
+        const val MAX_PHOTOS = 5
     }
 }
 

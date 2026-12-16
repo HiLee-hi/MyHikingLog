@@ -14,6 +14,8 @@ import io.github.jan.supabase.functions.Functions
 import io.github.jan.supabase.functions.functions
 import io.github.jan.supabase.postgrest.Postgrest
 import io.github.jan.supabase.postgrest.postgrest
+import io.github.jan.supabase.storage.Storage
+import io.github.jan.supabase.storage.storage
 import javax.inject.Singleton
 
 @Module
@@ -34,6 +36,7 @@ object SupabaseModule {
             }
             install(Postgrest)
             install(Functions)
+            install(Storage)
         }
     }
 
@@ -44,6 +47,10 @@ object SupabaseModule {
     @Provides
     @Singleton
     fun providePostgrest(client: SupabaseClient): Postgrest = client.postgrest
+
+    @Provides
+    @Singleton
+    fun provideStorage(client: SupabaseClient): Storage = client.storage
 
     @Provides
     @Singleton

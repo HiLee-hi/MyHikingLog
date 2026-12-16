@@ -1,10 +1,14 @@
 package com.myhiking.log.di
 
+import com.myhiking.log.data.local.photo.FileSummitPhotoStore
+import com.myhiking.log.data.local.photo.SummitPhotoStore
 import com.myhiking.log.data.repository.AuthRepositoryImpl
 import com.myhiking.log.data.repository.MountainLocationRepositoryImpl
 import com.myhiking.log.data.repository.MountainRepositoryImpl
 import com.myhiking.log.data.repository.SummitRecordRepositoryImpl
+import com.myhiking.log.data.remote.supabase.SummitPhotoRemote
 import com.myhiking.log.data.remote.supabase.SummitRecordRemote
+import com.myhiking.log.data.remote.supabase.SupabaseSummitPhotoRemote
 import com.myhiking.log.data.remote.supabase.SupabaseSummitRecordRemote
 import com.myhiking.log.data.sync.SummitSyncScheduler
 import com.myhiking.log.data.sync.WorkManagerSummitSyncScheduler
@@ -40,6 +44,12 @@ abstract class RepositoryModule {
 
     @Binds
     abstract fun bindSummitRecordRemote(impl: SupabaseSummitRecordRemote): SummitRecordRemote
+
+    @Binds
+    abstract fun bindSummitPhotoRemote(impl: SupabaseSummitPhotoRemote): SummitPhotoRemote
+
+    @Binds
+    abstract fun bindSummitPhotoStore(impl: FileSummitPhotoStore): SummitPhotoStore
 
     @Binds
     abstract fun bindSummitSyncScheduler(impl: WorkManagerSummitSyncScheduler): SummitSyncScheduler

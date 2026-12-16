@@ -42,6 +42,45 @@ interface SummitRecordDao {
     @Query("DELETE FROM summit_records")
     suspend fun deleteAllRecords()
 
+    // photos
+
+    @Query("SELECT * FROM summit_photos WHERE userId = :userId")
+    fun observePhotos(userId: String): Flow<List<SummitPhotoEntity>>
+
+    @Query("SELECT * FROM summit_photos WHERE recordId = :recordId")
+    suspend fun photosOf(recordId: String): List<SummitPhotoEntity>
+
+    @Query("SELECT id FROM summit_photos")
+    suspend fun allPhotoIds(): List<String>
+
+    @Query("SELECT id FROM summit_photos WHERE id IN (:ids)")
+    suspend fun knownPhotoIds(ids: List<String>): List<String>
+
+    @Upsert
+    suspend fun upsertPhoto(entity: SummitPhotoEntity)
+
+    @Query("UPDATE summit_photos SET removed = 1 WHERE recordId = :recordId")
+    suspend fun markPhotosRemoved(recordId: String)
+
+    @Query("UPDATE summit_photos SET uploaded = 1 WHERE id = :id")
+    suspend fun markPhotoUploaded(id: String)
+
+    @Query("SELECT * FROM summit_photos WHERE recordId = :recordId AND uploaded = 0 AND removed = 0")
+    suspend fun photosToUpload(recordId: String): List<SummitPhotoEntity>
+
+    @Query("SELECT * FROM summit_photos WHERE userId = :userId AND removed = 1")
+    suspend fun removedPhotos(userId: String): List<SummitPhotoEntity>
+
+    // file may still be missing on this device
+    @Query("SELECT * FROM summit_photos WHERE userId = :userId AND uploaded = 1 AND removed = 0")
+    suspend fun uploadedPhotos(userId: String): List<SummitPhotoEntity>
+
+    @Query("DELETE FROM summit_photos WHERE id IN (:ids)")
+    suspend fun deletePhotos(ids: List<String>)
+
+    @Query("DELETE FROM summit_photos")
+    suspend fun deleteAllPhotos()
+
     @Query("DELETE FROM summit_sync_state")
     suspend fun deleteAllSyncState()
 }

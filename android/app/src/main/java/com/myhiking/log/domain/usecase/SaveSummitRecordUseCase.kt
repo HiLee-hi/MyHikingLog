@@ -6,7 +6,7 @@ import java.time.LocalDate
 import java.util.UUID
 import javax.inject.Inject
 
-enum class SummitRecordError { FUTURE_DATE, INVALID_DURATION, INVALID_RATING, COMMENT_TOO_LONG }
+enum class SummitRecordError { FUTURE_DATE, INVALID_DURATION, INVALID_RATING, COMMENT_TOO_LONG, TOO_MANY_PHOTOS }
 
 class InvalidSummitRecordException(val errors: Set<SummitRecordError>) :
     IllegalArgumentException("invalid summit record: $errors")
@@ -37,6 +37,7 @@ class SaveSummitRecordUseCase @Inject constructor(
             record.durationMinutes?.let { if (it !in 1..MAX_DURATION_MINUTES) add(SummitRecordError.INVALID_DURATION) }
             record.rating?.let { if (it !in 1..SummitRecord.MAX_RATING) add(SummitRecordError.INVALID_RATING) }
             record.comment?.let { if (it.trim().length > SummitRecord.MAX_COMMENT_LENGTH) add(SummitRecordError.COMMENT_TOO_LONG) }
+            if (record.photos.size > SummitRecord.MAX_PHOTOS) add(SummitRecordError.TOO_MANY_PHOTOS)
         }
     }
 }

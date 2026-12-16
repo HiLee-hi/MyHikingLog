@@ -254,4 +254,30 @@
     <string name="profile_pending_records">Records not uploaded yet: %1$d · they go up once you\'re online</string>
     <string name="profile_sign_out_pending_title">Some records aren\'t uploaded</string>
     <string name="profile_sign_out_pending_message">%1$d summit records haven\'t reached the server yet. If you sign out now, they\'ll be lost.</string>
+    <!-- photos -->
+    <string name="summit_photos">Photos</string>
+    <string name="summit_photos_count">%1$d / %2$d</string>
+    <string name="summit_photos_hint">The first photo shows on the home card · long-press to reorder</string>
+    <string name="summit_photo_add">Add</string>
+    <string name="summit_photo_add_description">Add photo</string>
+    <string name="summit_photo_remove">Remove photo %1$d</string>
+    <string name="summit_photo_cover">Cover</string>
+    <string name="summit_photo_item">Photo %1$d</string>
+    <string name="summit_photo_sheet_title">Add photos</string>
+    <string name="summit_photo_sheet_remaining">You can add %1$d more</string>
+    <string name="summit_photo_camera">Take a photo</string>
+    <string name="summit_photo_camera_description">One shot at a time, added right away</string>
+    <string name="summit_photo_gallery">Choose from gallery</string>
+    <string name="summit_photo_gallery_description">Pick up to %1$d at once</string>
+    <string name="summit_photo_sheet_note">Photos are resized before upload · offline, they go up once you\'re connected</string>
+    <string name="summit_photo_import_failed">Couldn\'t load the photo</string>
+    <string name="summit_photo_too_many">You can add up to %1$d photos</string>
+    <string name="summit_photo_camera_unavailable">No camera app found</string>
+    <string name="record_photo_pending">Uploads when online</string>
+    <string name="record_photo_page">%1$d / %2$d</string>
+    <string name="record_photo_open">View photo</string>
+    <string name="record_photo_missing">Photo not downloaded yet</string>
+    <string name="summit_photo_move_earlier">Move earlier</string>
+    <string name="summit_photo_move_later">Move later</string>
+    <string name="common_close">Close</string>
 </resources>

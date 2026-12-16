@@ -18,6 +18,8 @@ create table summit_records (
   companion text check (companion in ('alone', 'friends', 'family', 'partner', 'group')),
   rating smallint check (rating between 1 and 5),
   comment text check (char_length(comment) <= 100),
+  -- ordered photo ids, first = cover (summit_photos.sql: storage bucket)
+  photo_ids text[] not null default '{}' check (cardinality(photo_ids) <= 5),
   created_at timestamptz not null default now(),
   -- server time of the last write -> pull cursor
   updated_at timestamptz not null default now(),

@@ -1,5 +1,6 @@
 package com.myhiking.log.data.local.room
 
+import androidx.room.ColumnInfo
 import androidx.room.Entity
 import androidx.room.Index
 import androidx.room.PrimaryKey
@@ -9,6 +10,7 @@ import com.myhiking.log.data.remote.supabase.companionOf
 import com.myhiking.log.data.remote.supabase.dbValue
 import com.myhiking.log.data.remote.supabase.parseTimestamp
 import com.myhiking.log.data.remote.supabase.weatherOf
+import com.myhiking.log.domain.model.SummitPhoto
 import com.myhiking.log.domain.model.SummitRecord
 import java.time.Instant
 import java.time.LocalDate
@@ -32,6 +34,9 @@ data class SummitRecordEntity(
     val companion: String?,
     val rating: Int?,
     val comment: String?,
+    // "id1,id2", first = cover
+    @ColumnInfo(defaultValue = "")
+    val photoIds: String,
     val createdAt: Long,
     // last edit on any device, newer one wins
     val editedAt: Long,
@@ -41,7 +46,9 @@ data class SummitRecordEntity(
     val pending: Boolean
 )
 
-fun SummitRecordEntity.toDomain() = SummitRecord(
+val SummitRecordEntity.photoIdList: List<String> get() = photoIds.split(',').filter { it.isNotEmpty() }
+
+fun SummitRecordEntity.toDomain(photos: List<SummitPhoto> = emptyList()) = SummitRecord(
     id = id,
     mountainId = mountainId,
     mountainName = mountainName,
@@ -55,6 +62,7 @@ fun SummitRecordEntity.toDomain() = SummitRecord(
     companion = companionOf(companion),
     rating = rating,
     comment = comment,
+    photos = photos,
     createdAt = Instant.ofEpochMilli(createdAt),
     updatedAt = Instant.ofEpochMilli(editedAt),
     pending = pending
@@ -75,6 +83,7 @@ fun SummitRecord.toEntity(userId: String, createdAt: Long, editedAt: Long) = Sum
     companion = companion?.dbValue,
     rating = rating,
     comment = comment,
+    photoIds = photos.joinToString(",") { it.id },
     createdAt = createdAt,
     editedAt = editedAt,
     deletedAt = null,
@@ -97,6 +106,7 @@ fun SummitRecordDto.toEntity() = SummitRecordEntity(
     companion = companion,
     rating = rating,
     comment = comment,
+    photoIds = photoIds.joinToString(","),
     createdAt = createdAt.millis(),
     editedAt = editedAt.millis(),
     deletedAt = deletedAt?.let { it.millis() },
@@ -118,6 +128,7 @@ fun SummitRecordEntity.toWriteDto() = SummitRecordWriteDto(
     companion = companion,
     rating = rating,
     comment = comment,
+    photoIds = photoIdList,
     createdAt = Instant.ofEpochMilli(createdAt).toString(),
     editedAt = Instant.ofEpochMilli(editedAt).toString(),
     deletedAt = deletedAt?.let { Instant.ofEpochMilli(it).toString() }

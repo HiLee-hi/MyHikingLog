@@ -68,6 +68,7 @@ import com.myhiking.log.domain.model.SummitRecord
 import com.myhiking.log.presentation.adaptive.LocalAdaptiveLayoutInfo
 import com.myhiking.log.presentation.adaptive.WindowWidthClass
 import com.myhiking.log.presentation.mountain.MountainArt
+import com.myhiking.log.presentation.summit.SummitPhotoImage
 import com.myhiking.log.presentation.mountain.formatMeters
 import com.myhiking.log.presentation.stamp.StampDisc
 import com.myhiking.log.presentation.stats.labelRes
@@ -261,7 +262,7 @@ private fun RecentSection(isLoggedIn: Boolean, state: HomeUiState, actions: Home
     }
 }
 
-// TODO step 7: first attached photo instead of the art
+// first photo (cover) when the record has one
 @Composable
 private fun RecentCard(record: SummitRecord, onClick: () -> Unit) {
     val dateFormatter = rememberDateTimeFormatter(R.string.home_recent_date_pattern)
@@ -270,8 +271,13 @@ private fun RecentCard(record: SummitRecord, onClick: () -> Unit) {
         verticalArrangement = Arrangement.spacedBy(6.dp),
         modifier = Modifier.width(140.dp).clip(shape).clickable(role = Role.Button, onClick = onClick)
     ) {
+        val cover = record.photos.firstOrNull()
         Box(Modifier.size(140.dp, 112.dp).clip(shape)) {
-            MountainArt(seed = record.mountainName.hashCode(), modifier = Modifier.fillMaxSize())
+            if (cover != null) {
+                SummitPhotoImage(cover, record.mountainName.hashCode(), contentDescription = null, modifier = Modifier.fillMaxSize())
+            } else {
+                MountainArt(seed = record.mountainName.hashCode(), modifier = Modifier.fillMaxSize())
+            }
             Text(
                 record.mountainName,
                 fontFamily = Jua,
@@ -283,7 +289,8 @@ private fun RecentCard(record: SummitRecord, onClick: () -> Unit) {
                 modifier = Modifier
                     .align(Alignment.BottomStart)
                     .fillMaxWidth()
-                    .drawBehind { drawRect(Brush.verticalGradient(listOf(Color.Transparent, Color.Black.copy(alpha = 0.25f)))) }
+                    // photos need a darker scrim for the white name
+                    .drawBehind { drawRect(Brush.verticalGradient(listOf(Color.Transparent, Color.Black.copy(alpha = if (cover != null) 0.45f else 0.25f)))) }
                     .padding(start = 10.dp, end = 10.dp, bottom = 8.dp, top = 12.dp)
             )
         }

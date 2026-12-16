@@ -24,6 +24,7 @@ data class SummitRecordDto(
     @SerialName("companion") val companion: String? = null,
     @SerialName("rating") val rating: Int? = null,
     @SerialName("comment") val comment: String? = null,
+    @SerialName("photo_ids") val photoIds: List<String> = emptyList(),
     @SerialName("created_at") val createdAt: String? = null,
     @SerialName("updated_at") val updatedAt: String? = null,
     @SerialName("edited_at") val editedAt: String? = null,
@@ -48,6 +49,7 @@ data class SummitRecordWriteDto(
     @SerialName("companion") val companion: String?,
     @SerialName("rating") val rating: Int?,
     @SerialName("comment") val comment: String?,
+    @SerialName("photo_ids") val photoIds: List<String>,
     // device times, kept as is by the server
     @SerialName("created_at") val createdAt: String,
     @SerialName("edited_at") val editedAt: String,

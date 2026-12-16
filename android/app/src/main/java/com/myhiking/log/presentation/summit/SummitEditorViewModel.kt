@@ -7,10 +7,14 @@ import com.myhiking.log.R
 import com.myhiking.log.domain.model.CompanionType
 import com.myhiking.log.domain.model.Mountain
 import com.myhiking.log.domain.model.MountainCourse
+import com.myhiking.log.domain.model.SummitPhoto
 import com.myhiking.log.domain.model.SummitRecord
 import com.myhiking.log.domain.model.Weather
+import com.myhiking.log.di.ApplicationScope
 import com.myhiking.log.domain.usecase.DeleteSummitRecordUseCase
+import com.myhiking.log.domain.usecase.DiscardSummitPhotosUseCase
 import com.myhiking.log.domain.usecase.FindMountainUseCase
+import com.myhiking.log.domain.usecase.ImportSummitPhotoUseCase
 import com.myhiking.log.domain.usecase.InvalidSummitRecordException
 import com.myhiking.log.domain.usecase.ObserveSummitRecordsUseCase
 import com.myhiking.log.domain.usecase.SaveSummitRecordUseCase
@@ -18,6 +22,8 @@ import com.myhiking.log.domain.usecase.SummitRecordError
 import com.myhiking.log.presentation.ui.UiText
 import com.myhiking.log.util.AppLogger
 import dagger.hilt.android.lifecycle.HiltViewModel
+import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -34,7 +40,9 @@ data class SummitForm(
     val weather: Weather? = null,
     val companion: CompanionType? = null,
     val rating: Int? = null,
-    val comment: String = ""
+    val comment: String = "",
+    // first = cover
+    val photos: List<SummitPhoto> = emptyList()
 )
 
 data class SummitEditorUiState(
@@ -50,11 +58,14 @@ data class SummitEditorUiState(
     val errors: Set<SummitRecordError> = emptySet(),
     val saving: Boolean = false,
     val deleting: Boolean = false,
+    // resizing picked photos
+    val importing: Boolean = false,
     val message: UiText? = null,
     // saved / deleted -> close
     val done: Boolean = false
 ) {
     val hasChanges: Boolean get() = !loading && !notFound && !done && form != initialForm
+    val photosLeft: Int get() = (SummitRecord.MAX_PHOTOS - form.photos.size).coerceAtLeast(0)
 }
 
 // nav args: mountainId (new) or recordId (edit)
@@ -64,7 +75,11 @@ class SummitEditorViewModel @Inject constructor(
     private val findMountain: FindMountainUseCase,
     private val observeRecords: ObserveSummitRecordsUseCase,
     private val saveRecord: SaveSummitRecordUseCase,
-    private val deleteRecord: DeleteSummitRecordUseCase
+    private val deleteRecord: DeleteSummitRecordUseCase,
+    private val importPhoto: ImportSummitPhotoUseCase,
+    private val discardPhotos: DiscardSummitPhotosUseCase,
+    // outlives the ViewModel -> cleanup in onCleared
+    @ApplicationScope private val appScope: CoroutineScope
 ) : ViewModel() {
 
     private val mountainId: String? = savedStateHandle[ARG_MOUNTAIN_ID]
@@ -77,6 +92,8 @@ class SummitEditorViewModel @Inject constructor(
     private var base: SummitRecord? = null
     // errors shown live only after the first save tap
     private var submitted = false
+    // imported here -> files dropped on close unless a saved record uses them
+    private val importedIds = mutableListOf<String>()
 
     init {
         viewModelScope.launch { load() }
@@ -104,7 +121,8 @@ class SummitEditorViewModel @Inject constructor(
             weather = record.weather,
             companion = record.companion,
             rating = record.rating,
-            comment = record.comment.orEmpty()
+            comment = record.comment.orEmpty(),
+            photos = record.photos
         )
         _uiState.value = SummitEditorUiState(
             loading = false,
@@ -150,6 +168,54 @@ class SummitEditorViewModel @Inject constructor(
     fun onRatingChange(rating: Int?) = edit { it.copy(rating = rating) }
     fun onCommentChange(comment: String) = edit { it.copy(comment = comment.take(SummitRecord.MAX_COMMENT_LENGTH)) }
 
+    // gallery / camera uris, extras past the limit dropped
+    fun onPhotosPicked(sources: List<String>) {
+        val state = _uiState.value
+        if (sources.isEmpty() || state.importing || state.saving || state.deleting) return
+        val take = sources.take(state.photosLeft)
+        _uiState.update {
+            it.copy(
+                importing = take.isNotEmpty(),
+                message = if (take.size < sources.size) UiText.Resource(R.string.summit_photo_too_many, listOf(SummitRecord.MAX_PHOTOS)) else null
+            )
+        }
+        if (take.isEmpty()) return
+        viewModelScope.launch {
+            var failed = false
+            for (source in take) {
+                try {
+                    val photo = importPhoto(source)
+                    importedIds += photo.id
+                    edit { form -> if (form.photos.size < SummitRecord.MAX_PHOTOS) form.copy(photos = form.photos + photo) else form }
+                } catch (e: CancellationException) {
+                    throw e
+                } catch (e: Exception) {
+                    AppLogger.e("VM_SUMMIT", "Photo import failed: ${e.message}", e)
+                    failed = true
+                }
+            }
+            _uiState.update { state ->
+                state.copy(importing = false, message = if (failed) UiText.Resource(R.string.summit_photo_import_failed) else state.message)
+            }
+        }
+    }
+
+    fun onPhotoMessage(message: UiText) = _uiState.update { it.copy(message = message) }
+
+    fun onPhotoRemove(id: String) = edit { form -> form.copy(photos = form.photos.filterNot { it.id == id }) }
+
+    // drag step, first slot = cover
+    fun onPhotoMove(from: Int, to: Int) = edit { form ->
+        if (from !in form.photos.indices || to !in form.photos.indices || from == to) return@edit form
+        val photos = form.photos.toMutableList().apply { add(to, removeAt(from)) }
+        form.copy(photos = photos)
+    }
+
+    override fun onCleared() {
+        val ids = importedIds.toList()
+        if (ids.isNotEmpty()) appScope.launch { runCatching { discardPhotos(ids) } }
+    }
+
     // course chip -> route text, time too if still empty
     fun onCoursePick(course: MountainCourse) = edit { form ->
         val (hours, minutes) = durationFields(course.minutes)
@@ -164,7 +230,7 @@ class SummitEditorViewModel @Inject constructor(
     fun save() {
         val record = base ?: return
         val state = _uiState.value
-        if (state.saving || state.deleting) return
+        if (state.saving || state.deleting || state.importing) return
         submitted = true
         val draft = toRecord(record, state.form)
         val errors = SaveSummitRecordUseCase.validate(draft, LocalDate.now())
@@ -207,7 +273,8 @@ class SummitEditorViewModel @Inject constructor(
         weather = form.weather,
         companion = form.companion,
         rating = form.rating,
-        comment = form.comment
+        comment = form.comment,
+        photos = form.photos
     )
 
     companion object {

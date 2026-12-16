@@ -1,5 +1,6 @@
 package com.myhiking.log.domain.repository
 
+import com.myhiking.log.domain.model.SummitPhoto
 import com.myhiking.log.domain.model.SummitRecord
 import com.myhiking.log.domain.model.SummitRecords
 import kotlinx.coroutines.flow.Flow
@@ -21,6 +22,12 @@ interface SummitRecordRepository {
 
     // soft delete, local
     suspend fun delete(id: String)
+
+    // gallery / camera uri -> resized copy on the device, attached on save
+    suspend fun importPhoto(source: String): SummitPhoto
+
+    // editor closed without saving: drop imported files no record uses
+    suspend fun discardPhotos(ids: List<String>)
 
     // signed out: stop showing, rows stay on the device
     fun clear()

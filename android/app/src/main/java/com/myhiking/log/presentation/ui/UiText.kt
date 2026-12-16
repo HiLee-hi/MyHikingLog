@@ -9,12 +9,12 @@ import java.time.format.DateTimeFormatter
 // string res or raw text from ViewModel
 sealed interface UiText {
     data class Dynamic(val value: String) : UiText
-    data class Resource(@StringRes val id: Int) : UiText
+    data class Resource(@StringRes val id: Int, val args: List<Any> = emptyList()) : UiText
 
     @Composable
     fun asString(): String = when (this) {
         is Dynamic -> value
-        is Resource -> stringResource(id)
+        is Resource -> stringResource(id, *args.toTypedArray())
     }
 }
 

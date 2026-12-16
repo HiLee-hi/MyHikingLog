@@ -162,7 +162,9 @@ private fun SummitFormContent(state: SummitEditorUiState, viewModel: SummitEdito
     val form = state.form
     val busy = state.saving || state.deleting
     var pickDate by rememberSaveable { mutableStateOf(false) }
+    var addPhoto by rememberSaveable { mutableStateOf(false) }
     val dateFormatter = rememberDateTimeFormatter(R.string.summit_date_pattern)
+    val pickers = rememberPhotoPickers(onPicked = viewModel::onPhotosPicked, onError = viewModel::onPhotoMessage)
 
     Column(
         verticalArrangement = Arrangement.spacedBy(22.dp),
@@ -178,6 +180,16 @@ private fun SummitFormContent(state: SummitEditorUiState, viewModel: SummitEdito
             fontFamily = Jua,
             style = MaterialTheme.typography.headlineMedium,
             modifier = Modifier.semantics { heading() }
+        )
+
+        EditorPhotoSection(
+            photos = form.photos,
+            importing = state.importing,
+            enabled = !busy,
+            seed = state.mountainName.hashCode(),
+            onAdd = { addPhoto = true },
+            onRemove = viewModel::onPhotoRemove,
+            onMove = viewModel::onPhotoMove
         )
 
         Field(stringResource(R.string.summit_date)) {
@@ -273,6 +285,15 @@ private fun SummitFormContent(state: SummitEditorUiState, viewModel: SummitEdito
 
     if (pickDate) {
         DateDialog(date = form.date, onPick = viewModel::onDateChange, onDismiss = { pickDate = false })
+    }
+
+    if (addPhoto) {
+        AddPhotoSheet(
+            left = state.photosLeft,
+            onCamera = pickers.openCamera,
+            onGallery = { pickers.openGallery(state.photosLeft) },
+            onDismiss = { addPhoto = false }
+        )
     }
 }
 

@@ -1,5 +1,6 @@
 package com.myhiking.log.domain.usecase
 
+import com.myhiking.log.domain.model.SummitPhoto
 import com.myhiking.log.domain.model.SummitRecord
 import com.myhiking.log.domain.model.SummitRecords
 import com.myhiking.log.domain.repository.SummitRecordRepository
@@ -26,6 +27,8 @@ class SaveSummitRecordUseCaseTest {
         override fun clear() = Unit
         override val pendingCount: Flow<Int> = flowOf(0)
         override suspend fun deleteLocalData() = Unit
+        override suspend fun importPhoto(source: String) = SummitPhoto(id = source, uri = null)
+        override suspend fun discardPhotos(ids: List<String>) = Unit
     }
 
     private val today = LocalDate.of(2026, 11, 25)
@@ -72,7 +75,7 @@ class SaveSummitRecordUseCaseTest {
             durationMinutes = 0,
             rating = 6,
             comment = "가".repeat(SummitRecord.MAX_COMMENT_LENGTH + 1)
-        )
+        ).copy(photos = List(SummitRecord.MAX_PHOTOS + 1) { SummitPhoto(id = "p$it", uri = null) })
         assertEquals(SummitRecordError.entries.toSet(), SaveSummitRecordUseCase.validate(bad, today))
         assertEquals(
             setOf(SummitRecordError.INVALID_DURATION),

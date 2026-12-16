@@ -254,4 +254,30 @@
     <string name="profile_pending_records">아직 서버에 보내지 못한 기록 %1$d개 · 연결되면 자동으로 보내요</string>
     <string name="profile_sign_out_pending_title">보내지 못한 기록이 있어요</string>
     <string name="profile_sign_out_pending_message">아직 서버에 올라가지 않은 완등 기록 %1$d개가 있어요. 지금 로그아웃하면 이 기록은 사라져요.</string>
+    <!-- photos -->
+    <string name="summit_photos">사진</string>
+    <string name="summit_photos_count">%1$d / %2$d</string>
+    <string name="summit_photos_hint">첫 번째 사진이 홈 카드에 보여요 · 길게 눌러 순서를 바꿔요</string>
+    <string name="summit_photo_add">추가</string>
+    <string name="summit_photo_add_description">사진 추가</string>
+    <string name="summit_photo_remove">사진 %1$d 빼기</string>
+    <string name="summit_photo_cover">대표</string>
+    <string name="summit_photo_item">사진 %1$d</string>
+    <string name="summit_photo_sheet_title">사진 추가</string>
+    <string name="summit_photo_sheet_remaining">%1$d장 더 넣을 수 있어요</string>
+    <string name="summit_photo_camera">카메라로 찍기</string>
+    <string name="summit_photo_camera_description">한 장씩 찍어서 바로 넣어요</string>
+    <string name="summit_photo_gallery">갤러리에서 고르기</string>
+    <string name="summit_photo_gallery_description">최대 %1$d장까지 한 번에 골라요</string>
+    <string name="summit_photo_sheet_note">사진은 작게 줄여서 올려요 · 인터넷이 없으면 연결될 때 올라가요</string>
+    <string name="summit_photo_import_failed">사진을 불러오지 못했어요</string>
+    <string name="summit_photo_too_many">사진은 %1$d장까지 넣을 수 있어요</string>
+    <string name="summit_photo_camera_unavailable">카메라 앱을 찾을 수 없어요</string>
+    <string name="record_photo_pending">연결되면 올려요</string>
+    <string name="record_photo_page">%1$d / %2$d</string>
+    <string name="record_photo_open">사진 크게 보기</string>
+    <string name="record_photo_missing">사진을 아직 받지 못했어요</string>
+    <string name="summit_photo_move_earlier">앞으로 옮기기</string>
+    <string name="summit_photo_move_later">뒤로 옮기기</string>
+    <string name="common_close">닫기</string>
 </resources>
