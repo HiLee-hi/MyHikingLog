@@ -34,9 +34,10 @@ class MountainRepositoryImpl @Inject constructor(
 
     override suspend fun getTop100(): List<Mountain> = mutex.withLock {
         cache ?: withContext(Dispatchers.IO) {
+            val t0 = System.nanoTime()
             val text = context.assets.open(ASSET).bufferedReader().use { it.readText() }
             parseTop100(text).also {
-                AppLogger.i("REPO_MOUNTAIN", "Loaded ${it.size} top-100 mountains from assets")
+                AppLogger.i("REPO_MOUNTAIN", "Loaded ${it.size} top-100 mountains from assets in ${(System.nanoTime() - t0) / 1000000}ms")
             }
         }.also { cache = it }
     }

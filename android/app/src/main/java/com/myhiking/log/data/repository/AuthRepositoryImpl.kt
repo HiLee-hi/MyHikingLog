@@ -7,6 +7,7 @@ import io.github.jan.supabase.auth.Auth
 import io.github.jan.supabase.auth.providers.Google
 import io.github.jan.supabase.auth.providers.builtin.Email
 import io.github.jan.supabase.auth.status.SessionStatus
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.map
 import javax.inject.Inject
@@ -80,9 +81,12 @@ class AuthRepositoryImpl @Inject constructor(
         try {
             auth.signOut()
             AppLogger.i("REPO_AUTH", "Sign-out success")
-        } catch (e: Exception) {
-            AppLogger.e("REPO_AUTH", "Sign-out failed: ${e.message}", e)
+        } catch (e: CancellationException) {
             throw e
+        } catch (e: Exception) {
+            // offline -> /logout fails and the session stays. drop it locally, server token just goes unused
+            AppLogger.w("REPO_AUTH", "Server sign-out failed, clearing local session: ${e.message}")
+            auth.clearSession()
         }
     }
 

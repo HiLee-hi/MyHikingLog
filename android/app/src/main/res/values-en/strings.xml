@@ -253,7 +253,7 @@
     <!-- offline save -->
     <string name="profile_pending_records">Records not uploaded yet: %1$d · they go up once you\'re online</string>
     <string name="profile_sign_out_pending_title">Some records aren\'t uploaded</string>
-    <string name="profile_sign_out_pending_message">%1$d summit records haven\'t reached the server yet. If you sign out now, they\'ll be lost.</string>
+    <string name="profile_sign_out_pending_message">Summit records not on the server yet: %1$d. If you sign out now, they\'ll be lost.</string>
     <!-- photos -->
     <string name="summit_photos">Photos</string>
     <string name="summit_photos_count">%1$d / %2$d</string>

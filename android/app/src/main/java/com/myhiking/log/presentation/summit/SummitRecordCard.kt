@@ -53,28 +53,29 @@ fun SummitRecordCard(record: SummitRecord, showMountain: Boolean, onClick: () ->
             .padding(14.dp)
     ) {
         Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-            Text(
-                if (showMountain) record.mountainName else record.climbedOn.format(dateFormatter),
-                fontFamily = Jua,
-                style = MaterialTheme.typography.titleLarge,
-                maxLines = 1,
-                overflow = TextOverflow.Ellipsis,
-                modifier = Modifier.weight(1f, fill = false)
-            )
-            if (showMountain && record.isTop100) {
+            // name + badge take the rest -> stars stay at the right edge
+            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp), modifier = Modifier.weight(1f)) {
                 Text(
-                    stringResource(R.string.mountain_badge_top100_short),
-                    style = MaterialTheme.typography.labelSmall,
-                    fontWeight = FontWeight.Bold,
-                    modifier = Modifier
-                        .clip(CircleShape)
-                        .background(AcornColors.Moss)
-                        .padding(horizontal = 6.dp, vertical = 2.dp)
+                    if (showMountain) record.mountainName else record.climbedOn.format(dateFormatter),
+                    fontFamily = Jua,
+                    style = MaterialTheme.typography.titleLarge,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
+                    modifier = Modifier.weight(1f, fill = false)
                 )
+                if (showMountain && record.isTop100) {
+                    Text(
+                        stringResource(R.string.mountain_badge_top100_short),
+                        style = MaterialTheme.typography.labelSmall,
+                        fontWeight = FontWeight.Bold,
+                        modifier = Modifier
+                            .clip(CircleShape)
+                            .background(AcornColors.Moss)
+                            .padding(horizontal = 6.dp, vertical = 2.dp)
+                    )
+                }
             }
-            Row(modifier = Modifier.weight(1f), horizontalArrangement = Arrangement.End) {
-                record.rating?.let { RatingStars(rating = it, size = 16.dp) }
-            }
+            record.rating?.let { RatingStars(rating = it, size = 16.dp) }
         }
         val details = listOfNotNull(
             if (showMountain) record.climbedOn.format(dateFormatter) else null,

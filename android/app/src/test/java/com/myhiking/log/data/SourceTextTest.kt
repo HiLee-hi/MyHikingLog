@@ -22,6 +22,13 @@ class SourceTextTest {
     }
 
     @Test
+    fun whitespaceRunsCollapseIncludingIdeographicSpace() {
+        // 천성산 overview has a U+3000 after 連峰疊. JVM \s missed it, Android ICU didn't
+        assertEquals("(連峰疊 洞府深邃) 산", tidyText(" \t(連峰疊\u3000 洞府深邃)\t\t산 \u3000"))
+        assertEquals("경남 양산시 원동면", tidyAddress("  경남\u3000양산시   원동면 "))
+    }
+
+    @Test
     fun apiLineBreaksAndSymbols() {
         val raw = "！ 사량도가 아름답게 태어났다.\r\n\r\n\r\n감추어진 비경.\r\r\n `가야국'이 있었던 곳 ［露積］바위ㆍ선녀바위 "
         assertEquals("! 사량도가 아름답게 태어났다.\n\n감추어진 비경.\n\n'가야국'이 있었던 곳 [露積]바위·선녀바위", tidyText(raw))

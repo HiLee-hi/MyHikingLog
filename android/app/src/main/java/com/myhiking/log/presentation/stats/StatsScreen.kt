@@ -38,6 +38,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.res.dimensionResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.clearAndSetSemantics
@@ -324,7 +325,7 @@ private fun RegionCard(stats: SummitStats, modifier: Modifier = Modifier) {
                 horizontalArrangement = Arrangement.spacedBy(12.dp),
                 modifier = Modifier.clearAndSetSemantics { contentDescription = description }
             ) {
-                Text(label, style = MaterialTheme.typography.bodyMedium, color = ink, modifier = Modifier.width(52.dp))
+                Text(label, style = MaterialTheme.typography.bodyMedium, color = ink, modifier = Modifier.width(dimensionResource(R.dimen.stats_region_label_width)))
                 Box(Modifier.weight(1f).height(12.dp).clip(CircleShape).background(AcornColors.MossLight)) {
                     if (count > 0) {
                         Box(Modifier.fillMaxWidth(count.toFloat() / max).fillMaxHeight().clip(CircleShape).background(AcornColors.Leaf))

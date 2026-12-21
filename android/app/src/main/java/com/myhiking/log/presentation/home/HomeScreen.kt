@@ -66,7 +66,6 @@ import com.myhiking.log.domain.model.LoadStatus
 import com.myhiking.log.domain.model.NextMountain
 import com.myhiking.log.domain.model.SummitRecord
 import com.myhiking.log.presentation.adaptive.LocalAdaptiveLayoutInfo
-import com.myhiking.log.presentation.adaptive.WindowWidthClass
 import com.myhiking.log.presentation.mountain.MountainArt
 import com.myhiking.log.presentation.summit.SummitPhotoImage
 import com.myhiking.log.presentation.mountain.formatMeters
@@ -94,8 +93,14 @@ fun HomeScreen(
 ) {
     LaunchedEffect(isLoggedIn) { viewModel.onSignedIn(isLoggedIn) }
     val state by viewModel.uiState.collectAsStateWithLifecycle()
-    val wide = LocalAdaptiveLayoutInfo.current.widthClass != WindowWidthClass.Compact
     val actions = HomeActions(onFindMountain, onOpenRecord, onOpenRecords, onOpenCalendar, onOpenStats, onOpenStamps, onOpenMountain, onNavigateToLogin, viewModel::retry)
+
+    // width left after the nav rail, not the window class -> fold portrait (~590dp) gets the phone layout
+    val contentWidth = LocalAdaptiveLayoutInfo.current.contentWidth
+    val wide = contentWidth >= WIDE_MIN_WIDTH
+    // paddings, and on wide the summary panel + gap
+    val nextWidth = if (wide) contentWidth - 380.dp else contentWidth - 40.dp
+    val nextColumns = if (nextWidth >= GRID_MIN_WIDTH) 2 else 1
 
     Column(modifier = Modifier.fillMaxSize().statusBarsPadding().verticalScroll(rememberScrollState())) {
         Header(onOpenCalendar, horizontal = if (wide) 28.dp else 20.dp)
@@ -103,7 +108,7 @@ fun HomeScreen(
             Row(horizontalArrangement = Arrangement.spacedBy(24.dp), modifier = Modifier.padding(start = 28.dp, end = 28.dp, bottom = 24.dp)) {
                 Column(verticalArrangement = Arrangement.spacedBy(24.dp), modifier = Modifier.weight(1f)) {
                     RecentSection(isLoggedIn, state, actions, horizontal = 0.dp)
-                    NextSection(state, actions, horizontal = 0.dp, grid = true)
+                    NextSection(state, actions, horizontal = 0.dp, columns = nextColumns)
                 }
                 SummaryPanel(isLoggedIn, state, actions, Modifier.width(300.dp))
             }
@@ -111,11 +116,16 @@ fun HomeScreen(
             Column(verticalArrangement = Arrangement.spacedBy(24.dp), modifier = Modifier.padding(bottom = 24.dp)) {
                 if (isLoggedIn) SummaryCards(state, actions, Modifier.padding(horizontal = 20.dp))
                 RecentSection(isLoggedIn, state, actions, horizontal = 20.dp)
-                NextSection(state, actions, horizontal = 20.dp, grid = false)
+                NextSection(state, actions, horizontal = 20.dp, columns = nextColumns)
             }
         }
     }
 }
+
+// summary panel 300 + gap 24 + padding 56 -> left column >= ~300dp
+private val WIDE_MIN_WIDTH = 680.dp
+// 2 cols only when each card fits name, place and reason chip (~295dp)
+private val GRID_MIN_WIDTH = 600.dp
 
 private class HomeActions(
     val findMountain: () -> Unit,
@@ -310,7 +320,7 @@ private fun RecentCard(record: SummitRecord, onClick: () -> Unit) {
 }
 
 @Composable
-private fun NextSection(state: HomeUiState, actions: HomeActions, horizontal: Dp, grid: Boolean) {
+private fun NextSection(state: HomeUiState, actions: HomeActions, horizontal: Dp, columns: Int) {
     if (state.next.isEmpty()) return
     Column(verticalArrangement = Arrangement.spacedBy(10.dp), modifier = Modifier.padding(horizontal = horizontal)) {
         Row(verticalAlignment = Alignment.CenterVertically) {
@@ -322,15 +332,11 @@ private fun NextSection(state: HomeUiState, actions: HomeActions, horizontal: Dp
             style = MaterialTheme.typography.bodySmall,
             color = AcornColors.InkMuted
         )
-        if (grid) {
-            state.next.chunked(2).forEach { row ->
-                Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                    row.forEach { NextCard(it, state.allCollected, actions.openMountain, Modifier.weight(1f)) }
-                    if (row.size == 1) Spacer(Modifier.weight(1f))
-                }
+        state.next.chunked(columns).forEach { row ->
+            Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                row.forEach { NextCard(it, state.allCollected, actions.openMountain, Modifier.weight(1f)) }
+                repeat(columns - row.size) { Spacer(Modifier.weight(1f)) }
             }
-        } else {
-            state.next.forEach { NextCard(it, state.allCollected, actions.openMountain, Modifier.fillMaxWidth()) }
         }
     }
 }

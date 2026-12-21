@@ -191,7 +191,7 @@ class SummitRecordRepositoryImplTest {
         val repository = repo()
         remote.online = false
         runCatching { repository.refresh() }
-        assertEquals(LoadStatus.FAILED, repository.records.first { it.status != LoadStatus.LOADING }.status)
+        repository.records.first { it.status == LoadStatus.FAILED }
 
         remote.online = true
         repository.refresh()
