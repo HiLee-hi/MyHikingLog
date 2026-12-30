@@ -47,6 +47,8 @@ import com.myhiking.log.presentation.mountain.MountainDetailScreen
 import com.myhiking.log.presentation.mountain.MountainDetailViewModel
 import com.myhiking.log.presentation.mountain.MountainsScreen
 import com.myhiking.log.presentation.profile.ProfileScreen
+import com.myhiking.log.presentation.profile.license.LicenseDetailScreen
+import com.myhiking.log.presentation.profile.license.LicensesScreen
 import com.myhiking.log.presentation.stamp.OtherMountainsScreen
 import com.myhiking.log.presentation.stamp.StampsMapScreen
 import com.myhiking.log.presentation.stamp.StampsScreen
@@ -78,6 +80,13 @@ sealed class Screen(val route: String) {
     }
     object OtherMountains : Screen("stamps/others")
     object StampsMap : Screen("stamps/map")
+
+    // profile children, full screen
+    object Licenses : Screen("profile/licenses")
+    object LicenseDetail : Screen("profile/licenses/{licenseId}") {
+        const val ARG_LICENSE_ID = "licenseId"
+        fun of(licenseId: String) = "profile/licenses/${Uri.encode(licenseId)}"
+    }
 
     // read-only record, full screen
     object SummitRecord : Screen("record/{recordId}") {
@@ -152,8 +161,8 @@ private fun AppNavHostContent(appViewModel: AppViewModel) {
         AppLogger.d("NAVIGATION", "New summit record: $id")
         navController.navigate(Screen.SummitEditor.newRecord(id)) { launchSingleTop = true }
     }
-    // compact: bar, else rail. record screens hide it
-    val fullScreen = currentDestination?.route in setOf(Screen.SummitEditor.route, Screen.SummitRecord.route, Screen.Calendar.route)
+    // compact: bar, else rail. record / license screens hide it
+    val fullScreen = currentDestination?.route in setOf(Screen.SummitEditor.route, Screen.SummitRecord.route, Screen.Calendar.route, Screen.Licenses.route, Screen.LicenseDetail.route)
     val navigationSuiteType = when {
         fullScreen -> NavigationSuiteType.None
         adaptiveInfo.navigationLayout == NavigationLayout.Rail -> NavigationSuiteType.NavigationRail
@@ -318,7 +327,25 @@ private fun AppNavHostContent(appViewModel: AppViewModel) {
                     onLoginSuccess = {
                         AppLogger.i("NAVIGATION", "Login success → navigate to Home")
                         navController.navigateToTab(Screen.Home.route)
-                    }
+                    },
+                    onOpenLicenses = { navController.navigate(Screen.Licenses.route) { launchSingleTop = true } }
+                )
+            }
+            composable(Screen.Licenses.route) {
+                LaunchedEffect(Unit) { AppLogger.d("NAVIGATION", "Screen: Licenses") }
+                LicensesScreen(
+                    onBack = navController.backOnce(),
+                    onOpen = { id -> navController.navigate(Screen.LicenseDetail.of(id)) { launchSingleTop = true } }
+                )
+            }
+            composable(
+                Screen.LicenseDetail.route,
+                arguments = listOf(navArgument(Screen.LicenseDetail.ARG_LICENSE_ID) { type = NavType.StringType })
+            ) { entry ->
+                LaunchedEffect(Unit) { AppLogger.d("NAVIGATION", "Screen: LicenseDetail") }
+                LicenseDetailScreen(
+                    licenseId = entry.arguments?.getString(Screen.LicenseDetail.ARG_LICENSE_ID).orEmpty(),
+                    onBack = navController.backOnce()
                 )
             }
         }

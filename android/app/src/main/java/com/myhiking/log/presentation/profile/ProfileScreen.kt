@@ -1,6 +1,10 @@
 package com.myhiking.log.presentation.profile
 
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxWithConstraints
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Arrangement
 import com.myhiking.log.presentation.ui.theme.acornButtonColors
@@ -64,7 +68,8 @@ import kotlinx.coroutines.launch
 @Composable
 fun ProfileScreen(
     viewModel: ProfileViewModel = hiltViewModel(),
-    onLoginSuccess: () -> Unit = {}
+    onLoginSuccess: () -> Unit = {},
+    onOpenLicenses: () -> Unit = {}
 ) {
     val currentUser by viewModel.currentUser.collectAsStateWithLifecycle()
     val emailAuthUiState by viewModel.emailAuthUiState.collectAsStateWithLifecycle()
@@ -117,18 +122,33 @@ fun ProfileScreen(
         Column(modifier = Modifier.fillMaxSize()) {
             TopAppBar(title = { Text(stringResource(R.string.nav_profile), fontWeight = FontWeight.Bold) })
 
-            if (currentUser == null) {
-                LoginPromptContent(
-                    onEmailLogin = { showLoginSheet = true },
-                    onGoogleLogin = viewModel::signInWithGoogle
-                )
-            } else {
-                UserProfileContent(
-                    user = currentUser!!,
-                    pendingCount = pendingCount,
-                    onSignOut = viewModel::signOut,
-                    onDeleteAccount = viewModel::requestDeleteAccount
-                )
+            // policy list pinned to the bottom, whole page scrolls when it doesn't fit
+            BoxWithConstraints(modifier = Modifier.fillMaxSize()) {
+                Column(
+                    verticalArrangement = Arrangement.SpaceBetween,
+                    horizontalAlignment = Alignment.CenterHorizontally,
+                    modifier = Modifier
+                        .verticalScroll(rememberScrollState())
+                        .heightIn(min = maxHeight)
+                        .fillMaxWidth()
+                ) {
+                    if (currentUser == null) {
+                        // empty first child -> prompt sits centered between top and policy list
+                        Spacer(modifier = Modifier.height(0.dp))
+                        LoginPromptContent(
+                            onEmailLogin = { showLoginSheet = true },
+                            onGoogleLogin = viewModel::signInWithGoogle
+                        )
+                    } else {
+                        UserProfileContent(
+                            user = currentUser!!,
+                            pendingCount = pendingCount,
+                            onSignOut = viewModel::signOut,
+                            onDeleteAccount = viewModel::requestDeleteAccount
+                        )
+                    }
+                    PolicySection(onOpenLicenses = onOpenLicenses, modifier = Modifier.padding(top = 24.dp))
+                }
             }
         }
         SnackbarHost(snackbarHost, modifier = Modifier.align(Alignment.BottomCenter).padding(16.dp))
@@ -338,7 +358,7 @@ private fun EmailVerificationContent(onConfirmed: () -> Unit) {
 
 @Composable
 private fun LoginPromptContent(onEmailLogin: () -> Unit, onGoogleLogin: () -> Unit) {
-    Box(modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
+    Box(modifier = Modifier.fillMaxWidth().padding(vertical = 24.dp), contentAlignment = Alignment.Center) {
         Column(horizontalAlignment = Alignment.CenterHorizontally) {
             Text(stringResource(R.string.profile_sign_in_prompt), style = MaterialTheme.typography.titleMedium)
             Spacer(modifier = Modifier.height(24.dp))

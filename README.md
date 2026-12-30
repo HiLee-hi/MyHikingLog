@@ -180,3 +180,12 @@ python3 tools/convert_top100.py \
 - 서버 삭제가 성공해야 기기 데이터(Room, 사진 파일)를 지우고 로그아웃. 실패하면(인터넷 없음 등) 아무것도 지우지 않고 "다시 시도" 안내.
 - 아직 못 보낸 기록도 같이 사라짐 (확인 창 문구에 포함).
 - 화면을 벗어나도 삭제 요청은 앱 범위에서 끝까지 진행.
+
+## 약관 및 정책
+
+프로필 아래 "약관 및 정책" 목록. 로그인하지 않아도 보임. 항목은 [`PolicySection.kt`](android/app/src/main/java/com/myhiking/log/presentation/profile/PolicySection.kt)의 `policyItems`에 줄을 더하면 늘어남.
+
+- 개인정보처리방침: [`docs/privacy.html`](docs/privacy.html)을 GitHub Pages(`develop` 브랜치 `docs/`)로 공개 → `https://hilee-hi.github.io/MyHikingLog/privacy.html`, 영어는 `#en`. 브라우저로 열림.
+- 계정 삭제 안내(Play Console 계정 삭제 URL): [`docs/delete-account.html`](docs/delete-account.html). 앱 없이 메일로 요청하는 방법 포함.
+- 오픈소스 라이선스: 목록 → 전문. 라이선스 원문은 `res/raw`, 네이버 지도 SDK 고지는 SDK에 들어 있는 `navermap-sdk/LICENSE`, `NOTICE`를 그대로 읽음. 라이브러리를 추가하면 [`OpenSourceLicenses.kt`](android/app/src/main/java/com/myhiking/log/presentation/profile/license/OpenSourceLicenses.kt)에도 추가.
+- 기기 백업(`allowBackup`)은 끔. 기록은 서버에서 다시 받아옴.

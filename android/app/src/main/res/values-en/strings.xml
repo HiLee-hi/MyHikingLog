@@ -290,4 +290,22 @@
     <string name="profile_delete_account_deleting">Deleting…</string>
     <string name="profile_delete_account_failed">Couldn\'t delete your account. Check your internet connection.</string>
     <string name="profile_delete_account_done">Your account is deleted. Thanks for hiking with us.</string>
+
+    <!-- policies / licenses -->
+    <string name="policy_title">Terms and policies</string>
+    <string name="policy_privacy">Privacy policy</string>
+    <string name="policy_privacy_url">https://hilee-hi.github.io/MyHikingLog/privacy.html#en</string>
+    <string name="policy_licenses">Open source licenses</string>
+    <string name="policy_opens_browser">Opens in browser</string>
+    <string name="profile_version">Version %1$s</string>
+    <string name="licenses_title">Open source licenses</string>
+    <string name="licenses_intro">Acorn Log is built with the open source projects below. Tap one to read its full license.</string>
+    <string name="licenses_group_font">Font</string>
+    <string name="licenses_group_map">Map</string>
+    <string name="licenses_group_library">Libraries</string>
+    <string name="licenses_data_source">Mountain info: Korea Forest Service mountain info, Supnadeul-e 100 famous mountains</string>
+    <string name="license_apache">Apache 2.0</string>
+    <string name="license_mit">MIT</string>
+    <string name="license_ofl">SIL OFL 1.1</string>
+    <string name="license_naver_notice">Open source notices in the SDK</string>
 </resources>

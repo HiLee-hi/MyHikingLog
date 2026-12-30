@@ -290,4 +290,22 @@
     <string name="profile_delete_account_deleting">삭제하는 중…</string>
     <string name="profile_delete_account_failed">계정을 삭제하지 못했어요. 인터넷 연결을 확인해 주세요.</string>
     <string name="profile_delete_account_done">계정을 삭제했어요. 그동안 함께해 줘서 고마워요.</string>
+
+    <!-- policies / licenses -->
+    <string name="policy_title">약관 및 정책</string>
+    <string name="policy_privacy">개인정보처리방침</string>
+    <string name="policy_privacy_url">https://hilee-hi.github.io/MyHikingLog/privacy.html</string>
+    <string name="policy_licenses">오픈소스 라이선스</string>
+    <string name="policy_opens_browser">브라우저에서 열려요</string>
+    <string name="profile_version">버전 %1$s</string>
+    <string name="licenses_title">오픈소스 라이선스</string>
+    <string name="licenses_intro">도토리한알은 아래 오픈소스의 도움을 받아 만들었어요. 항목을 누르면 라이선스 전문을 볼 수 있어요.</string>
+    <string name="licenses_group_font">글꼴</string>
+    <string name="licenses_group_map">지도</string>
+    <string name="licenses_group_library">라이브러리</string>
+    <string name="licenses_data_source">산 정보: 산림청 산정보 서비스, 숲나들e 100대명산 정보</string>
+    <string name="license_apache">Apache 2.0</string>
+    <string name="license_mit">MIT</string>
+    <string name="license_ofl">SIL OFL 1.1</string>
+    <string name="license_naver_notice">SDK에 포함된 오픈소스 고지</string>
 </resources>
