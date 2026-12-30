@@ -40,6 +40,7 @@
    사진용 [`supabase/summit_photos.sql`](supabase/summit_photos.sql)도 한 번 실행 (`photo_ids` 컬럼, 비공개 Storage 버킷 `summit-photos`, 내 폴더만 읽고 쓰는 정책).
    지도용 [`supabase/mountain_coords.sql`](supabase/mountain_coords.sql)도 실행하고, [`supabase/functions/geocode`](supabase/functions/geocode/index.ts)를 JWT 확인 없이 배포
    (`supabase functions deploy geocode --no-verify-jwt`). Edge Functions › Secrets에 `NAVER_MAP_CLIENT_ID`, `NAVER_MAP_CLIENT_SECRET`.
+   계정 삭제용 [`supabase/functions/delete-account`](supabase/functions/delete-account/index.ts)도 같은 방식으로 배포 (`supabase functions deploy delete-account --no-verify-jwt`).
 2. `android/local.properties.template`을 `android/local.properties`로 복사 후 값 채우기.
    `FOREST_API_KEY`(산 검색·사진): [공공데이터포털 산림청 산정보 서비스](https://www.data.go.kr/data/15058662/openapi.do) 활용신청 후 **일반 인증키(Decoding)**.
    `NAVER_MAP_CLIENT_ID`(지도): [네이버 클라우드 플랫폼](https://www.ncloud.com) › Maps › Application 등록 (Dynamic Map, Geocoding 체크, 패키지 `com.myhiking.log`) › 인증 정보의 Client ID.
@@ -169,3 +170,13 @@ python3 tools/convert_top100.py \
   - 지금 계절에 맞는 2곳. 선정 이유·개요에 봄 철쭉·진달래·벚꽃 / 여름 계곡·폭포 / 가을 단풍·억새 / 겨울 상고대·눈꽃·설경이 들어간 산. 여름은 추천 코스가 짧은 순.
   - 기록이 없으면 계절 산만, 100곳을 다 오르면 가 본 산도 포함(방금 오른 산만 빼고).
 - 넓은 화면(내비게이션 레일을 뺀 폭 680dp 이상)은 왼쪽 최근 완등 + 추천, 오른쪽 요약 패널. 폴드 세로는 폰 배치. 추천은 폭 600dp부터 2열.
+
+## 계정 삭제
+
+프로필 › 로그아웃 아래 "계정 삭제". 확인 창에서 지워질 기록·사진 개수를 보여주고, 되돌릴 수 없다고 한 번 더 알림.
+
+- Edge Function `delete-account`가 호출한 사람을 확인한 뒤 Storage `summit-photos/<user_id>/` 사진을 모두 지우고 계정(auth user)을 삭제. 완등 기록은 `ON DELETE CASCADE`로 같이 지워짐.
+- 사진을 다 지운 뒤에만 계정을 지움 → 중간에 실패해도 다시 시도하면 이어서 지움.
+- 서버 삭제가 성공해야 기기 데이터(Room, 사진 파일)를 지우고 로그아웃. 실패하면(인터넷 없음 등) 아무것도 지우지 않고 "다시 시도" 안내.
+- 아직 못 보낸 기록도 같이 사라짐 (확인 창 문구에 포함).
+- 화면을 벗어나도 삭제 요청은 앱 범위에서 끝까지 진행.

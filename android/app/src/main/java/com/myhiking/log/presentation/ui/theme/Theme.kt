@@ -42,6 +42,8 @@ private val AcornColorScheme = lightColorScheme(
     surfaceContainerHighest = AcornColors.MossLight,
     inverseSurface = AcornColors.Ink,
     inverseOnSurface = AcornColors.Cream,
+    // snackbar action on the ink bar, M3 default was purple
+    inversePrimary = AcornColors.Moss,
     outline = AcornColors.OutlineStrong,
     outlineVariant = AcornColors.Outline,
 )

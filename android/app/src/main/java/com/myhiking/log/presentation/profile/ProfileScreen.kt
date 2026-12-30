@@ -1,6 +1,8 @@
 package com.myhiking.log.presentation.profile
 
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Arrangement
 import com.myhiking.log.presentation.ui.theme.acornButtonColors
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Spacer
@@ -26,6 +28,9 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.SnackbarHost
+import androidx.compose.material3.SnackbarHostState
+import androidx.compose.material3.SnackbarResult
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.TopAppBar
@@ -42,6 +47,7 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextDecoration
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.input.PasswordVisualTransformation
@@ -52,6 +58,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import coil.compose.AsyncImage
 import com.myhiking.log.R
 import com.myhiking.log.domain.model.UserProfile
+import kotlinx.coroutines.launch
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -63,6 +70,25 @@ fun ProfileScreen(
     val emailAuthUiState by viewModel.emailAuthUiState.collectAsStateWithLifecycle()
     val pendingCount by viewModel.pendingCount.collectAsStateWithLifecycle()
     val signOutWarning by viewModel.signOutWarning.collectAsStateWithLifecycle()
+    val deleteAccount by viewModel.deleteAccount.collectAsStateWithLifecycle()
+    val snackbarHost = remember { SnackbarHostState() }
+    val deletedMessage = stringResource(R.string.profile_delete_account_done)
+    val failedMessage = stringResource(R.string.profile_delete_account_failed)
+    val retryLabel = stringResource(R.string.common_retry)
+
+    LaunchedEffect(Unit) {
+        viewModel.deleteResult.collect { result ->
+            // failed one waits for retry -> a newer result replaces it
+            snackbarHost.currentSnackbarData?.dismiss()
+            launch {
+                if (result == DeleteAccountResult.Deleted) {
+                    snackbarHost.showSnackbar(deletedMessage)
+                } else if (snackbarHost.showSnackbar(failedMessage, actionLabel = retryLabel) == SnackbarResult.ActionPerformed) {
+                    viewModel.requestDeleteAccount()
+                }
+            }
+        }
+    }
 
     var showLoginSheet by remember { mutableStateOf(false) }
     val sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)
@@ -87,21 +113,31 @@ fun ProfileScreen(
         }
     }
 
-    Column(modifier = Modifier.fillMaxSize()) {
-        TopAppBar(title = { Text(stringResource(R.string.nav_profile), fontWeight = FontWeight.Bold) })
+    Box(modifier = Modifier.fillMaxSize()) {
+        Column(modifier = Modifier.fillMaxSize()) {
+            TopAppBar(title = { Text(stringResource(R.string.nav_profile), fontWeight = FontWeight.Bold) })
 
-        if (currentUser == null) {
-            LoginPromptContent(
-                onEmailLogin = { showLoginSheet = true },
-                onGoogleLogin = viewModel::signInWithGoogle
-            )
-        } else {
-            UserProfileContent(
-                user = currentUser!!,
-                pendingCount = pendingCount,
-                onSignOut = viewModel::signOut
-            )
+            if (currentUser == null) {
+                LoginPromptContent(
+                    onEmailLogin = { showLoginSheet = true },
+                    onGoogleLogin = viewModel::signInWithGoogle
+                )
+            } else {
+                UserProfileContent(
+                    user = currentUser!!,
+                    pendingCount = pendingCount,
+                    onSignOut = viewModel::signOut,
+                    onDeleteAccount = viewModel::requestDeleteAccount
+                )
+            }
         }
+        SnackbarHost(snackbarHost, modifier = Modifier.align(Alignment.BottomCenter).padding(16.dp))
+    }
+
+    when (val dialog = deleteAccount) {
+        DeleteAccountUiState.Hidden -> Unit
+        is DeleteAccountUiState.Confirm -> DeleteAccountDialog(dialog.records, dialog.photos, deleting = false, viewModel::confirmDeleteAccount, viewModel::dismissDeleteAccount)
+        is DeleteAccountUiState.Deleting -> DeleteAccountDialog(dialog.records, dialog.photos, deleting = true, viewModel::confirmDeleteAccount, viewModel::dismissDeleteAccount)
     }
 
     signOutWarning?.let { count ->
@@ -325,7 +361,7 @@ private fun LoginPromptContent(onEmailLogin: () -> Unit, onGoogleLogin: () -> Un
 }
 
 @Composable
-internal fun UserProfileContent(user: UserProfile, pendingCount: Int, onSignOut: () -> Unit) {
+internal fun UserProfileContent(user: UserProfile, pendingCount: Int, onSignOut: () -> Unit, onDeleteAccount: () -> Unit) {
     Column(
         modifier = Modifier
             .fillMaxWidth()
@@ -363,7 +399,61 @@ internal fun UserProfileContent(user: UserProfile, pendingCount: Int, onSignOut:
         OutlinedButton(onClick = onSignOut) {
             Text(stringResource(R.string.profile_sign_out))
         }
+        Spacer(modifier = Modifier.height(12.dp))
+        // low key on purpose, next to sign-out
+        TextButton(onClick = onDeleteAccount) {
+            Text(
+                stringResource(R.string.profile_delete_account),
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                textDecoration = TextDecoration.Underline
+            )
+        }
     }
+}
+
+@Composable
+private fun DeleteAccountDialog(records: Int, photos: Int, deleting: Boolean, onConfirm: () -> Unit, onDismiss: () -> Unit) {
+    AlertDialog(
+        onDismissRequest = onDismiss,
+        title = { Text(stringResource(R.string.profile_delete_account_title)) },
+        text = {
+            Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                Text(
+                    when {
+                        records == 0 -> stringResource(R.string.profile_delete_account_message_empty)
+                        photos == 0 -> stringResource(R.string.profile_delete_account_message_records, records)
+                        else -> stringResource(R.string.profile_delete_account_message, records, photos)
+                    }
+                )
+                Text(
+                    stringResource(R.string.profile_delete_account_warning),
+                    color = MaterialTheme.colorScheme.error,
+                    fontWeight = FontWeight.Bold
+                )
+            }
+        },
+        confirmButton = {
+            if (deleting) {
+                Row(
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(10.dp),
+                    modifier = Modifier.padding(horizontal = 12.dp, vertical = 12.dp)
+                ) {
+                    CircularProgressIndicator(modifier = Modifier.size(20.dp), strokeWidth = 2.5.dp)
+                    Text(stringResource(R.string.profile_delete_account_deleting), color = MaterialTheme.colorScheme.onSurfaceVariant)
+                }
+            } else {
+                TextButton(onClick = onConfirm) {
+                    Text(stringResource(R.string.profile_delete_account), color = MaterialTheme.colorScheme.error, fontWeight = FontWeight.Bold)
+                }
+            }
+        },
+        dismissButton = {
+            if (!deleting) {
+                TextButton(onClick = onDismiss) { Text(stringResource(R.string.common_cancel)) }
+            }
+        }
+    )
 }
 
 // max width on wide windows

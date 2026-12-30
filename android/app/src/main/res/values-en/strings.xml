@@ -280,4 +280,14 @@
     <string name="summit_photo_move_earlier">Move earlier</string>
     <string name="summit_photo_move_later">Move later</string>
     <string name="common_close">Close</string>
+    <!-- account deletion -->
+    <string name="profile_delete_account">Delete account</string>
+    <string name="profile_delete_account_title">Delete your account?</string>
+    <string name="profile_delete_account_message">Your account, summit records (%1$d) and photos (%2$d) will be deleted from the server and this device.</string>
+    <string name="profile_delete_account_message_records">Your account and summit records (%1$d) will be deleted from the server and this device.</string>
+    <string name="profile_delete_account_message_empty">Your account will be deleted from the server and this device.</string>
+    <string name="profile_delete_account_warning">This can\'t be undone.</string>
+    <string name="profile_delete_account_deleting">Deleting…</string>
+    <string name="profile_delete_account_failed">Couldn\'t delete your account. Check your internet connection.</string>
+    <string name="profile_delete_account_done">Your account is deleted. Thanks for hiking with us.</string>
 </resources>

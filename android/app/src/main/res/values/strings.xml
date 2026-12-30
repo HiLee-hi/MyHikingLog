@@ -280,4 +280,14 @@
     <string name="summit_photo_move_earlier">앞으로 옮기기</string>
     <string name="summit_photo_move_later">뒤로 옮기기</string>
     <string name="common_close">닫기</string>
+    <!-- account deletion -->
+    <string name="profile_delete_account">계정 삭제</string>
+    <string name="profile_delete_account_title">계정을 삭제할까요?</string>
+    <string name="profile_delete_account_message">계정과 함께 완등 기록 %1$d개와 사진 %2$d장이 서버와 이 기기에서 모두 지워져요.</string>
+    <string name="profile_delete_account_message_records">계정과 함께 완등 기록 %1$d개가 서버와 이 기기에서 모두 지워져요.</string>
+    <string name="profile_delete_account_message_empty">계정이 서버와 이 기기에서 지워져요.</string>
+    <string name="profile_delete_account_warning">삭제하면 되돌릴 수 없어요.</string>
+    <string name="profile_delete_account_deleting">삭제하는 중…</string>
+    <string name="profile_delete_account_failed">계정을 삭제하지 못했어요. 인터넷 연결을 확인해 주세요.</string>
+    <string name="profile_delete_account_done">계정을 삭제했어요. 그동안 함께해 줘서 고마워요.</string>
 </resources>

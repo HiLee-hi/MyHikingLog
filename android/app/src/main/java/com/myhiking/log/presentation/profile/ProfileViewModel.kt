@@ -4,8 +4,11 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.myhiking.log.R
 import com.myhiking.log.domain.model.UserProfile
+import com.myhiking.log.di.ApplicationScope
+import com.myhiking.log.domain.usecase.DeleteAccountUseCase
 import com.myhiking.log.domain.usecase.ObserveCurrentUserUseCase
 import com.myhiking.log.domain.usecase.ObservePendingSummitRecordsUseCase
+import com.myhiking.log.domain.usecase.ObserveSummitRecordsUseCase
 import com.myhiking.log.domain.usecase.SignInWithEmailUseCase
 import com.myhiking.log.domain.usecase.SignInWithGoogleUseCase
 import com.myhiking.log.domain.usecase.SignOutUseCase
@@ -14,11 +17,16 @@ import com.myhiking.log.presentation.ui.UiText
 import com.myhiking.log.presentation.ui.toUiText
 import com.myhiking.log.util.AppLogger
 import dagger.hilt.android.lifecycle.HiltViewModel
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.async
+import kotlinx.coroutines.channels.Channel
+import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.flow.receiveAsFlow
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 import javax.inject.Inject
@@ -31,6 +39,15 @@ sealed class EmailAuthUiState {
     data class Error(val message: UiText) : EmailAuthUiState()
 }
 
+// confirm dialog for account deletion. counts from the device copy
+sealed class DeleteAccountUiState {
+    object Hidden : DeleteAccountUiState()
+    data class Confirm(val records: Int, val photos: Int) : DeleteAccountUiState()
+    data class Deleting(val records: Int, val photos: Int) : DeleteAccountUiState()
+}
+
+enum class DeleteAccountResult { Deleted, Failed }
+
 @HiltViewModel
 class ProfileViewModel @Inject constructor(
     observeCurrentUserUseCase: ObserveCurrentUserUseCase,
@@ -38,8 +55,19 @@ class ProfileViewModel @Inject constructor(
     private val signUpWithEmailUseCase: SignUpWithEmailUseCase,
     private val signInWithGoogleUseCase: SignInWithGoogleUseCase,
     private val signOutUseCase: SignOutUseCase,
-    observePendingSummitRecords: ObservePendingSummitRecordsUseCase
+    observePendingSummitRecords: ObservePendingSummitRecordsUseCase,
+    private val deleteAccountUseCase: DeleteAccountUseCase,
+    private val observeSummitRecords: ObserveSummitRecordsUseCase,
+    // deletion outlives the screen: server done + device not wiped would leave a dead session
+    @ApplicationScope private val appScope: CoroutineScope
 ) : ViewModel() {
+
+    private val _deleteAccount = MutableStateFlow<DeleteAccountUiState>(DeleteAccountUiState.Hidden)
+    val deleteAccount: StateFlow<DeleteAccountUiState> = _deleteAccount.asStateFlow()
+
+    // one-shot snackbar event, not state -> clearing it can't cancel the snackbar
+    private val _deleteResult = Channel<DeleteAccountResult>(Channel.BUFFERED)
+    val deleteResult: Flow<DeleteAccountResult> = _deleteResult.receiveAsFlow()
 
     private val pendingRecords = observePendingSummitRecords()
 
@@ -129,6 +157,30 @@ class ProfileViewModel @Inject constructor(
             runCatching { signOutUseCase() }
                 .onSuccess { AppLogger.i("VM_PROFILE", "Sign-out success") }
                 .onFailure { AppLogger.e("VM_PROFILE", "Sign-out failed: ${it.message}", it) }
+        }
+    }
+
+    fun requestDeleteAccount() {
+        if (_deleteAccount.value is DeleteAccountUiState.Deleting) return
+        val items = observeSummitRecords().value.items
+        _deleteAccount.value = DeleteAccountUiState.Confirm(records = items.size, photos = items.sumOf { it.photos.size })
+    }
+
+    fun dismissDeleteAccount() {
+        // can't back out mid-request
+        if (_deleteAccount.value is DeleteAccountUiState.Confirm) _deleteAccount.value = DeleteAccountUiState.Hidden
+    }
+
+    fun confirmDeleteAccount() {
+        val confirm = _deleteAccount.value as? DeleteAccountUiState.Confirm ?: return
+        _deleteAccount.value = DeleteAccountUiState.Deleting(confirm.records, confirm.photos)
+        viewModelScope.launch {
+            AppLogger.i("VM_PROFILE", "Account deletion confirmed")
+            val work = appScope.async { runCatching { deleteAccountUseCase() } }
+            val result = work.await()
+                .onFailure { AppLogger.e("VM_PROFILE", "Account deletion failed: ${it.message}", it) }
+            _deleteAccount.value = DeleteAccountUiState.Hidden
+            _deleteResult.send(if (result.isSuccess) DeleteAccountResult.Deleted else DeleteAccountResult.Failed)
         }
     }
 

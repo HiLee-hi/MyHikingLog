@@ -9,5 +9,7 @@ interface AuthRepository {
     suspend fun signUpWithEmail(email: String, password: String)
     suspend fun signInWithGoogle()
     suspend fun signOut()
+    // server deletes photos, records and the user; session cleared here
+    suspend fun deleteAccount()
     fun isLoggedIn(): Boolean
 }

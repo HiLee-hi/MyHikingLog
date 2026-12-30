@@ -7,13 +7,15 @@ import io.github.jan.supabase.auth.Auth
 import io.github.jan.supabase.auth.providers.Google
 import io.github.jan.supabase.auth.providers.builtin.Email
 import io.github.jan.supabase.auth.status.SessionStatus
+import io.github.jan.supabase.functions.Functions
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.map
 import javax.inject.Inject
 
 class AuthRepositoryImpl @Inject constructor(
-    private val auth: Auth
+    private val auth: Auth,
+    private val functions: Functions
 ) : AuthRepository {
 
     override val currentUser: Flow<UserProfile?> = auth.sessionStatus.map { status ->
@@ -90,6 +92,24 @@ class AuthRepositoryImpl @Inject constructor(
         }
     }
 
+    override suspend fun deleteAccount() {
+        AppLogger.i("REPO_AUTH", "Account deletion attempt")
+        try {
+            // non-2xx throws -> nothing deleted on the device
+            functions.invoke(function = DELETE_ACCOUNT_FUNCTION)
+        } catch (e: CancellationException) {
+            throw e
+        } catch (e: Exception) {
+            AppLogger.e("REPO_AUTH", "Account deletion failed: ${e.message}", e)
+            throw e
+        }
+        // user is gone on the server -> /logout would fail, drop the session locally
+        auth.clearSession()
+        AppLogger.i("REPO_AUTH", "Account deleted")
+    }
+
     override fun isLoggedIn(): Boolean =
         auth.sessionStatus.value is SessionStatus.Authenticated
 }
+
+private const val DELETE_ACCOUNT_FUNCTION = "delete-account"
