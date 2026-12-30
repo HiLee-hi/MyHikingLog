@@ -44,6 +44,8 @@
    `FOREST_API_KEY`(산 검색·사진): [공공데이터포털 산림청 산정보 서비스](https://www.data.go.kr/data/15058662/openapi.do) 활용신청 후 **일반 인증키(Decoding)**.
    `NAVER_MAP_CLIENT_ID`(지도): [네이버 클라우드 플랫폼](https://www.ncloud.com) › Maps › Application 등록 (Dynamic Map, Geocoding 체크, 패키지 `com.myhiking.log`) › 인증 정보의 Client ID.
 3. Android Studio로 `android/` 폴더 열기.
+4. 릴리스 빌드 서명(선택): `android/keystore.properties.template`을 `android/keystore.properties`로 복사 후 키 경로·비밀번호 채우기.
+   파일이 없으면 릴리스 APK는 서명 없이 만들어짐. 키 파일(`.jks`)은 저장소 밖에 두고 비밀번호와 함께 따로 백업 (잃어버리면 스토어 앱 업데이트 불가).
 
 - 키가 비어 있으면 앱은 뜨지만 로그인 안 됨. `FOREST_API_KEY`가 없으면 100대 명산만 검색, 사진 없음. `NAVER_MAP_CLIENT_ID`가 없으면 지도 자리에 "지도를 불러올 수 없어요".
 - 키를 바꾸면 `./gradlew clean` 후 빌드 (BuildConfig에 이전 값이 남음).
