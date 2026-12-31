@@ -9,7 +9,7 @@
 
 | 앱 | 언어 / UI | 폴더 |
 | --- | --- | --- |
-| Android | Kotlin + Jetpack Compose | [`android/`](android/) |
+| Android | Kotlin + Jetpack Compose (minSdk 26, targetSdk 36, AGP 8.13) | [`android/`](android/) |
 | iOS | Swift + SwiftUI (Android 이후 이식 예정) | — |
 
 앱 아이콘: 흰 바탕 위 실사 도토리 한 알 (Figma AI 생성, 팝콘한알과 같은 방식). 원본·다른 시안은 `docs/brand/`.
@@ -188,4 +188,4 @@ python3 tools/convert_top100.py \
 - 개인정보처리방침: [`docs/privacy.html`](docs/privacy.html)을 GitHub Pages(`develop` 브랜치 `docs/`)로 공개 → `https://hilee-hi.github.io/MyHikingLog/privacy.html`, 영어는 `#en`. 브라우저로 열림.
 - 계정 삭제 안내(Play Console 계정 삭제 URL): [`docs/delete-account.html`](docs/delete-account.html). 앱 없이 메일로 요청하는 방법 포함.
 - 오픈소스 라이선스: 목록 → 전문. 라이선스 원문은 `res/raw`, 네이버 지도 SDK 고지는 SDK에 들어 있는 `navermap-sdk/LICENSE`, `NOTICE`를 그대로 읽음. 라이브러리를 추가하면 [`OpenSourceLicenses.kt`](android/app/src/main/java/com/myhiking/log/presentation/profile/license/OpenSourceLicenses.kt)에도 추가.
-- 기기 백업(`allowBackup`)은 끔. 기록은 서버에서 다시 받아옴.
+- 기기 백업(`allowBackup`)과 기기 간 이전(`data_extraction_rules.xml`)은 끔. 기록은 서버에서 다시 받아옴.

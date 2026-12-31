@@ -11,12 +11,12 @@ plugins {
 
 android {
     namespace = "com.myhiking.log"
-    compileSdk = 34
+    compileSdk = 36
 
     defaultConfig {
         applicationId = "com.myhiking.log"
         minSdk = 26
-        targetSdk = 34
+        targetSdk = 36
 
         val major = (project.findProperty("VERSION_MAJOR") as String).toInt()
         val minor = (project.findProperty("VERSION_MINOR") as String).toInt()
